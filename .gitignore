@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+/debug/
+/logs/
+/data
+/ckpt
+.claude/worktrees/
