@@ -23,6 +23,10 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - Fairshare for bjmd-delta-gpu user = 0.035 (low). Batch GPU waits likely days.
 - Strategy: submit batch GPU workers as soon as real units exist (wait overlaps dev); use 1 h interactive jobs (2x cost) for smoke and for short units when batch is stuck. Interactive-only execution of the brief's plan would cost ~2x SU; watch the grant.
 
+## Known compute-waste risks (fix before queuing real units)
+- R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
+- R2: RoboTwin rollouts likely need a GPU node (cuRobo CUDA + Vulkan cameras) per Track C's code reading; unconfirmed until Track A's env runs.
+
 ## Assumptions (orchestrator)
 - A1. Contract v1 frozen: `contracts/event_schema.json`, `l3d/events.py`, `contracts/manifest_format.md`.
 - A2. Manifest lives at `$L3D_DATA/manifest/units.jsonl` (not in git) so worktrees and jobs share it.
@@ -33,7 +37,7 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 | Track | Status | Notes |
 |---|---|---|
 | A env+labels | launched 2026-11-24 (cap 4 SU) | |
-| B policy | launched (cap 1 SU) | |
+| B policy | code written; my test run: 3 pass, 1 FAIL (UNet outputs 8 steps vs horizon 16); sent back for fix | RoboTwin DP code is in XPolicyLab submodule (now fetched); B's head is a from-scratch equivalent |
 | C eval | offline parts PASS (13 tests); sim parts UNVERIFIED, blocked on A's env + frames.py; 0 SU | executors.py guesses frames API names; needs obs builder; CPU-only rollouts very likely impossible (cuRobo needs CUDA, cameras need Vulkan) |
 | D VLM | launched (cap 4 SU) | |
 | E manifest/report | DONE: local + cross-node drain PASS (flock works on /work Lustre), 10 tests | cpu-interactive allows only 1 job/user at a time; report CSV names are a guess pending aggregate.py |
@@ -48,3 +52,4 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 ## Deviations from the brief
 - A6000 → A40 (none on Delta).
 - Manifest path moved out of repo (A2).
+- DP head written from scratch (same ConditionalUnet1D+FiLM design) instead of copying RoboTwin's XPolicyLab DP code.
