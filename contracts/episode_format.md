@@ -43,6 +43,7 @@ Depth -> points: `p_cam = depth_m * K^-1 [u,v,1]`, `p_base = cam2base @ p_cam` (
 
 ## Event semantics (ContactEvent produced by the oracle)
 * `grasp`: `contact_points` = 2 fingertip contact locations from simulator finger-object contacts at gripper closure (finger order: [lower, upper] along the gripper closing axis; falls back to annotated contact point +/- half finger gap when the simulator reports no contact, flagged `meta.contact_source`); `approach_dir` = gripper forward axis at the grasp pose; `target_point` = None. Segment = reach, close, lift. `done` = gripper closed.
+* `move` (revised 2026-11-24): same fields as `place`, but the gripper stays closed (transport without release: `place_actor(is_open=False)` or `move_to_pose`). `done` = target reached.
 * `place`: `contact_points` = [point on the held object (functional point if the expert uses one, else object origin) that must reach the target]; `target_point` = target position of that point; `approach_dir` = direction of the final approach (pre-place -> place pose). Segment = transport, lower, release (if any), retreat. `done` = object released / target pose reached (gripper open, or arm stopped when `is_open=False`).
 * `press`: `contact_points` = [pressed point (simulator contact if any, else annotated)]; `approach_dir` = gripper forward axis; `target_point` = fingertip centre at end of stroke. `done` = stroke end.
 * `move`: unused by the current train tasks (kept for the schema).

@@ -18,9 +18,9 @@ Source: `envs/<task>.py::play_once` at RoboTwin ea8b211. Machine-readable: `conf
 | click_alarmclock | held-out | raw Action: move above top button cp 0, close, move down, up | by x | press | no |
 | place_mouse_pad | held-out | grasp_actor, lift, place_actor(constrain=align) | by x | grasp, place | yes |
 | place_phone_stand | held-out | grasp_actor, place_actor(fp0, align) | by x | grasp, place | yes |
-| place_bread_skillet | held-out | grasp skillet + grasp bread (dual arm), lift both, move_to_pose(skillet, no release), place_actor(bread, free) | both | grasp, place (the skillet `move_to_pose` is labelled as a `place` event with no release, like bottles/hammer) | yes |
+| place_bread_skillet | held-out | grasp skillet + grasp bread (dual arm), lift both, move_to_pose(skillet, no release), place_actor(bread, free) | both | grasp, place (the skillet `move_to_pose` is labelled as a `move` event: transport without release, like bottles/hammer) | yes |
 
-All grippers are parallel-jaw, closing axis fixed by the gripper frame; `move` skill is not emitted by any task (zero training events), so no held-out task uses it.
+All grippers are parallel-jaw, closing axis fixed by the gripper frame. **Revised 2026-11-24 (orchestrator):** transport without release (`place_actor(is_open=False)`, `move_to_pose`) is labelled `move`; `place` always ends with release. `move` occurs in training (pick_diverse_bottles, beat_block_hammer if it holds without release), so held-out place_bread_skillet's `move` obeys the split rule. Verify the event-type counts from generated labels.
 
 ## Rule check
 Held-out events use only (grasp: 2 pts+closing axis+approach), (place: obj point+target+approach, with or without release) and (press: 1 pt+approach+stroke target), all of which occur in training. Dual-arm simultaneous episodes occur in training (bottles, bread). Final split = the brief's split, unchanged.

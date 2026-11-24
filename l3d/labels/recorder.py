@@ -282,7 +282,10 @@ class Recorder:
                 v = np.array(_pose_list(moves[1].target_pose)[:3]) - np.array(_pose_list(moves[0].target_pose)[:3])
                 if np.linalg.norm(v) > 1e-3:
                     d = v
-            e = ContactEvent("place", arm, [list(map(float, self._b(c["obj_point_pre"])))],
+            # Orchestrator 2026-11-24: transport without release is skill "move" (place = ends with release),
+            # so executors (P) know whether to open the gripper without reading meta.
+            skill = "place" if c["kw"].get("is_open", True) else "move"
+            e = ContactEvent(skill, arm, [list(map(float, self._b(c["obj_point_pre"])))],
                              list(map(float, self._bd(d))), mask, target_point=list(map(float, self._b(tw))),
                              meta=self._meta(object=c["actor"].get_name(),
                                              functional_point_id=c["kw"].get("functional_point_id")))
@@ -292,7 +295,7 @@ class Recorder:
             d = c["tcp_post"][ARMS.index(arm)][:3] - c["tcp_pre"][ARMS.index(arm)][:3]
             if np.linalg.norm(d) < 1e-3:
                 d = np.array([0, 0, -1.0])
-            e = ContactEvent("place", arm, [list(map(float, self._b(c["obj_point_pre"])))],
+            e = ContactEvent("move", arm, [list(map(float, self._b(c["obj_point_pre"])))],
                              list(map(float, self._bd(d))), mask,
                              target_point=list(map(float, self._b(c["obj_point_post"]))),
                              meta=self._meta(object=c["actor"].get_name(), via="move_to_pose"))
