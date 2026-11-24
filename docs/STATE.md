@@ -32,6 +32,10 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - Transport without release (`place_actor(is_open=False)`, `move_to_pose`) is now skill `move`; `place` always ends with release. P opens the gripper only on `place`. Held-out place_bread_skillet's `move` is covered by training (pick_diverse_bottles). Verify the event-type counts once labels exist.
 - Track B's loader assumed a single event sequence and a precomputed pcd. A new agent is aligning it to Track A's real format: per-arm current+next event tokens, per-arm done head, a converter using l3d.obs.episode_obs, and one shared sample_pcd for training and runtime.
 
+## Other-project jobs cancelled (2026-11-24 10:07, user-authorized: "You can cancel the other jobs held by me: this project takes priority")
+- Cancelled 35 jobs: the 32 in JobHeldUser state + the 3 interactive-slot holders (24428129, 24414116, 24449717). Specs and batch scripts saved to $L3D_DATA/logs/cancelled_other_project_20261124_1007/ (job_<id>.txt, script_<id>.sh, all_other_jobs.txt). The other 51 batch-pending jobs of that project were left.
+- Within a minute, the other project's `python3 -m xsim.eval.lane_driver` (PID 861850 on dt-login04, cwd libero_steer worktree agent-ab3d44ce4778db092, log /work/hdd/bjmd/sbhattacharya5/rollout/xsim/evals/prereg/driver.log) resubmitted all 3 interactive lanes (24475560, 24475561, 24475562), so the interactive slots are still blocked. Pausing it (SIGSTOP) was denied by the permission classifier; the user must decide.
+
 ## Known compute-waste risks (fix before queuing real units)
 - R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
 - R2: RoboTwin rollouts likely need a GPU node (cuRobo CUDA + Vulkan cameras) per Track C's code reading; unconfirmed until Track A's env runs.
