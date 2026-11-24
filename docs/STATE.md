@@ -26,7 +26,11 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 ## BLOCKER: GPU access (2026-11-24 04:05)
 - All GPU *interactive* partitions allow 1 submitted job per user (gpua40x4intqos, gpua100x4intqos, gpua100x8intqos, gpuh200x8intqos: MaxSubmitPU=1). The A40, A100x4 and A100x8 interactive slots are already taken by the user's other project's pending jobs (24428129, 24414116, 24449717). Track A's interactive attempts were all rejected (QOSMaxSubmitJobPerUserLimit).
 - sbatch --test-only estimates for 1 GPU, 30 min: gpuA40x4 batch → 2026-12-08; gpuA100x4 → 12-01; gpuA40x4-preempt → 11-25 09:00; gpuH200x8-interactive → 11-24 07:00 (~6 SU/GPU-h, Vulkan untested).
-- Current plan (no user input yet): queue on gpuA40x4-preempt (job 24461581 = Track A sim test; 24455792 = Track D VLM sanity). Asked the user whether to free the A40 interactive slot or allow H200 interactive.
+- Current plan (no user input yet): queue on gpuA40x4-preempt. Job 24462383 `l3d_gpu_test_AC` = Track A sim tests + label smoke/check, then Track C E-vs-P on 2 tasks × 5 seeds (scripts/gpu_test_AC.sh, 1 h). It replaces 24461581, which was cancelled before starting. 24455792 = Track D VLM sanity. Asked the user whether to free the A40 interactive slot or allow H200 interactive.
+
+## Interface fixes by orchestrator (2026-11-24)
+- Transport without release (`place_actor(is_open=False)`, `move_to_pose`) is now skill `move`; `place` always ends with release. P opens the gripper only on `place`. Held-out place_bread_skillet's `move` is covered by training (pick_diverse_bottles). Verify the event-type counts once labels exist.
+- Track B's loader assumed a single event sequence and a precomputed pcd. A new agent is aligning it to Track A's real format: per-arm current+next event tokens, per-arm done head, a converter using l3d.obs.episode_obs, and one shared sample_pcd for training and runtime.
 
 ## Known compute-waste risks (fix before queuing real units)
 - R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
