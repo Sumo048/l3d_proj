@@ -1,5 +1,5 @@
 name: lblind
-data_dir: ${L3D_DATA}/data/episodes   # Track A output dir with ep_*.npz (provisional format)
+data_dir: ${L3D_DATA}/data/train_cache   # python -m l3d.data.convert --src data/labels --dst data/train_cache
 out_dir: ${L3D_DATA}/ckpt/lblind
 device: cuda
 threads: 4

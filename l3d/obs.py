@@ -88,3 +88,17 @@ def live_obs(env, arm: str, with_pcd: bool) -> Dict[str, np.ndarray]:
         tcp7 = F.world_to_base_pose(fr["tcp_w"][ARMS.index(arm)], W)
         pcd = wrist_pcd(d_mm, K, F.inv_T(W) @ T_wc, tcp7, ee7[ARMS.index(arm)])
     return make_obs(fr["qpos"], ee7, fr["grip"], pcd)
+
+
+# ------------------------------------------------------------------ point-cloud sampling (train cache + runtime)
+def sample_pcd(points, n: int = 256, rng: Optional[np.random.Generator] = None):
+    """Fixed-size cloud for the policy. Returns (pts [n,3] float32, valid bool).
+    More than n points: subsample without replacement. Fewer: keep all and pad by repetition.
+    Empty/None: zeros and valid=False. Used identically by data conversion and the runtime."""
+    if points is None or len(points) == 0:
+        return np.zeros((n, 3), np.float32), False
+    rng = rng if rng is not None else np.random.default_rng()
+    pts = np.asarray(points, np.float32).reshape(-1, 3)
+    m = len(pts)
+    idx = rng.choice(m, n, replace=False) if m >= n else np.concatenate([np.arange(m), rng.choice(m, n - m, replace=True)])
+    return pts[idx], True

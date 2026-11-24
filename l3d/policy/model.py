@@ -100,22 +100,36 @@ class Sched:
 
 
 class L3DPolicy(nn.Module):
+    """Conditioning = proprio + per-arm [current event, next event] tokens (+ wrist cloud). Per arm the two tokens are
+    encoded by a shared encoder (a learned null embedding replaces absent ones), mixed, and tagged with an arm-identity
+    embedding. The done head emits 2 logits (left, right arm: 'its current event completes within this chunk')."""
+
     def __init__(s, proprio_dim=34, action_dim=14, token_dim=68, horizon=16, use_pcd=False, emb=256,
                  dims=(128, 256, 512), train_T=100):
         super().__init__()
         s.H, s.A, s.use_pcd = horizon, action_dim, use_pcd
-        s.pe, s.te = mlp(proprio_dim, emb), mlp(token_dim, emb)  # token encoder shared for cur/next
-        s.next_flag = nn.Parameter(torch.zeros(emb))
+        s.pe, s.te = mlp(proprio_dim, emb), mlp(token_dim, emb)
+        s.null = nn.Parameter(torch.zeros(2, emb))  # [role: current/next]
+        s.arm_mix = nn.Linear(2 * emb, emb)
+        s.arm_emb = nn.Parameter(torch.randn(2, emb) * 0.02)
         s.pn = PointNet(emb) if use_pcd else None
+        if use_pcd:
+            s.pcd_null = nn.Parameter(torch.zeros(emb))
+            s.pcd_arm_emb = nn.Embedding(3, emb)  # none / left wrist / right wrist
         cond = emb * (3 + int(use_pcd))
         s.net = UNet1D(action_dim, cond, dims)
-        s.done = mlp(cond, 1, 128)
+        s.done = mlp(cond, 2, 128)
         s.sched = Sched(train_T)
 
     def encode(s, b):
-        z = [s.pe(b["proprio"]), s.te(b["tok_cur"]), s.te(b["tok_next"]) + s.next_flag]
+        tok = b["tok"]  # [B,2 arms,2 roles,D]
+        present = (tok[..., 6] > 0.5)[..., None]
+        e = torch.where(present, s.te(tok), s.null)
+        arm = F.relu(s.arm_mix(e.flatten(2))) + s.arm_emb  # [B,2,emb]
+        z = [s.pe(b["proprio"]), arm[:, 0], arm[:, 1]]
         if s.use_pcd:
-            z.append(s.pn(b["pcd"]))
+            v = b["pcd_valid"][:, None] > 0.5
+            z.append(torch.where(v, s.pn(b["pcd"]), s.pcd_null) + s.pcd_arm_emb(b["pcd_arm"].long() + 1))
         return torch.cat(z, -1)
 
     def loss(s, b):
@@ -127,7 +141,8 @@ class L3DPolicy(nn.Module):
         pred = s.net(x, t, c)
         assert pred.shape == e.shape, (pred.shape, e.shape)
         l_d = F.mse_loss(pred, e)
-        l_done = F.binary_cross_entropy_with_logits(s.done(c)[:, 0], b["done"])
+        m = b["done_mask"]
+        l_done = (F.binary_cross_entropy_with_logits(s.done(c), b["done"], reduction="none") * m).sum() / m.sum().clamp(min=1)
         return l_d + 0.1 * l_done, dict(diff=l_d.item(), done=l_done.item())
 
     @torch.no_grad()
@@ -142,4 +157,4 @@ class L3DPolicy(nn.Module):
             x0 = ((x - (1 - a_t).sqrt() * e) / a_t.sqrt()).clamp(-1, 1)
             a_p = ac[ts[i + 1]] if i + 1 < len(ts) else torch.tensor(1.0, device=c.device)
             x = a_p.sqrt() * x0 + (1 - a_p).sqrt() * e
-        return x, torch.sigmoid(s.done(c)[:, 0])
+        return x, torch.sigmoid(s.done(c))  # [B,H,A], [B,2]

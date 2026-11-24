@@ -363,13 +363,12 @@ class LearnedExecutor(Executor):
 
     def _obs(self):
         from l3d.obs import live_obs
-        i = min(self.policy.event_index, len(self.plan) - 1)
-        return live_obs(self.env, self.plan[i].arm, bool(self.policy.use_pcd))
+        return live_obs(self.env, self.policy.pcd_arm or self.plan[-1].arm, bool(self.policy.use_pcd))
 
     def step(self, obs=None):
         chunk = np.asarray(self.policy.act(self._obs()), dtype=np.float64)
         self._n += 1
-        if self.policy.event_index >= len(self.plan) or self._n >= self.max_chunks:
+        if self.policy.finished or self._n >= self.max_chunks:
             self._finished = True
         return chunk
 
@@ -408,7 +407,7 @@ class HybridExecutor(Executor):
 
     def _obs(self):
         from l3d.obs import live_obs
-        return live_obs(self.env, self.plan[self.k].arm, bool(self.policy.use_pcd))
+        return live_obs(self.env, self.policy.pcd_arm or self.plan[self.k].arm, bool(self.policy.use_pcd))
 
     def step(self, obs=None):
         if self.p.error:
@@ -433,7 +432,8 @@ class HybridExecutor(Executor):
             return None
         chunk = np.asarray(self.policy.act(self._obs()), dtype=np.float64)
         self._n += 1
-        if self.policy.event_index >= 1 or self._n >= self.max_chunks:
+        # event k is the first event of its arm's queue (policy was reset on plan[k:]); its pointer moving on = done
+        if self.policy.event_index[("left", "right").index(self.plan[self.k].arm)] >= 1 or self._n >= self.max_chunks:
             self.k += 1
             self.mode = "free"
         return chunk

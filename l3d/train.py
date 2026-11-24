@@ -1,10 +1,11 @@
 """python -m l3d.train --cfg configs/lgeom.yaml [--smoke] [--overfit] [--resume]
 Checkpoints every ckpt_minutes + at the end to <out>/latest.pt (resume picks it up); writes <out>/DONE.json when finished."""
 from __future__ import annotations
-import argparse, copy, json, os, tempfile, time
+import argparse, copy, glob, json, os, tempfile, time
 import numpy as np, torch, yaml
+from l3d.events import ContactEvent
 from l3d.data.dataset import ChunkDataset, compute_stats, stats_path
-from l3d.data.format import load_episode, list_episodes
+from l3d.data.format import load_cache, list_cache
 from l3d.policy.runtime import build_model
 
 L3D = os.environ.setdefault("L3D_DATA", "/work/hdd/bjmd/sbhattacharya5/l3d")
@@ -47,13 +48,14 @@ def run(cfg, resume=True, max_steps=None, log=print):
     dev = torch.device(cfg.get("device", "cpu"))
     t = cfg["train"]; out = cfg["out_dir"]; os.makedirs(out, exist_ok=True)
     mc = cfg["model"]
-    paths = list_episodes(cfg["data_dir"])
-    eps = [load_episode(p) for p in paths]
+    paths = list_cache(cfg["data_dir"])
+    assert paths, f"no cached episodes under {cfg['data_dir']} (run python -m l3d.data.convert)"
+    eps = [load_cache(p) for p in paths]
     nval = int(round(len(eps) * t.get("val_frac", 0.1))) if len(eps) > 1 else 0
     rng = np.random.default_rng(0); perm = rng.permutation(len(eps))  # split by episode, fixed seed
     tr_e, va_e = [eps[i] for i in perm[nval:]], [eps[i] for i in perm[:nval]]
     stats = compute_stats(tr_e, stats_path(cfg["data_dir"], [e.name for e in tr_e]))
-    kw = dict(stats=stats, horizon=mc.get("horizon", 16), use_pcd=mc.get("use_pcd", False), n_pts=mc.get("n_points", 256))
+    kw = dict(stats=stats, horizon=mc.get("horizon", 16), use_pcd=mc.get("use_pcd", False), done_window=mc.get("n_action_steps", 8))
     tr = ChunkDataset(cfg["data_dir"], tr_e, train=True, aug=cfg.get("aug"), **kw)
     va = ChunkDataset(cfg["data_dir"], va_e, train=False, **kw) if va_e else None
     bs = min(t["batch_size"], len(tr))
@@ -118,7 +120,7 @@ def main():
         from l3d.data.mock import write_mock_dataset
         tmp = tempfile.mkdtemp(prefix=f"l3d_{cfg['name']}_")
         cfg = copy.deepcopy(cfg)
-        cfg["data_dir"] = write_mock_dataset(os.path.join(tmp, "data"), n=5 if a.overfit else 6)
+        cfg["data_dir"] = write_mock_dataset(os.path.join(tmp, "data"), n=5 if a.overfit else 6)  # mock labels -> convert
         cfg["out_dir"] = os.path.join(tmp, "out"); cfg["device"] = "cpu"; cfg["train"]["workers"] = 0
         cfg["train"].update(batch_size=32, log_every=10, val_every=10**9)
         if a.overfit:
@@ -131,10 +133,15 @@ def main():
             assert json.load(open(os.path.join(cfg["out_dir"], "DONE.json")))["step"] == steps
             from l3d.policy.runtime import LearnedExecutorPolicy
             pol = LearnedExecutorPolicy(os.path.join(cfg["out_dir"], "best.pt"))
-            e = tr.eps[0]; pol.reset(e.events)
-            obs = dict(qpos=e.qpos[0], ee_pose=e.ee_pose[0], gripper=e.gripper[0], pcd=e.pcd[0] if e.pcd is not None else None)
-            ch = pol.act(obs); assert ch.shape == (cfg["model"].get("n_action_steps", 8), 14) and np.isfinite(ch).all()
-            log(f"SMOKE PASS ({cfg['name']}): resumed+finished, act() chunk {ch.shape}")
+            from l3d.obs import episode_obs
+            from l3d.events import load_plan
+            src = sorted(glob.glob(os.path.join(os.path.dirname(cfg["data_dir"]), "labels", "**", "ep_*.npz"), recursive=True))[-1]  # dual-arm episode
+            ep = dict(np.load(src)); plan = [ContactEvent.from_dict(d) for d in json.load(open(src[:-4] + ".json"))["events"]]
+            pol.reset(plan)
+            for t in (0, len(ep["qpos"]) // 2):
+                ch = pol.act(episode_obs(ep, t))
+                assert ch.shape == (cfg["model"].get("n_action_steps", 8), 14) and np.isfinite(ch).all()
+            log(f"SMOKE PASS ({cfg['name']}): resumed+finished, act() chunk {ch.shape}, event_index {pol.event_index}")
         else:
             run(cfg, max_steps=steps, resume=False, log=log)
     else:

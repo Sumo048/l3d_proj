@@ -1,52 +1,43 @@
-"""Episode-format adapter: the ONLY file that knows the on-disk layout. If Track A's contracts/episode_format.md
-differs from the provisional one (contracts/episode_format.DRAFT_trackB.md), change load_episode/save_episode here.
+"""Training-cache episode (written by l3d.data.convert, read by dataset). The REAL label format is
+contracts/episode_format.md; this file only describes the cache derived from it (one npz per label episode).
 
-Provisional layout: one ep_*.npz per episode, T steps, 14-D joint-space action (RoboTwin aloha-agilex:
-[left 6 joints, left grip, right 6 joints, right grip]).
-  qpos [T,14] f32; ee_pose [T,2,9] f32 (base frame, per arm: pos3 + 6D rot = first two columns of R);
-  gripper [T,2] f32 (widths); action [T,14] f32 (absolute joint target at step t);
-  pcd [T,N,3] f16 optional (acting arm wrist cloud, gripper frame, <=15cm; 'acting' = arm of the current event);
-  events (str, JSON via l3d.events.dump_plan); bounds [K+1] int (hindsight segmentation: event k active in [bounds[k], bounds[k+1])).
+Cache keys (T frames): proprio [T,34] = qpos(14) + ee_pose 2x9 (pos + 6D rot) + gripper(2), all from l3d.obs.episode_obs;
+pcd [T,N,3] f16 + pcd_valid [T] + pcd_arm [T] (from l3d.obs.sample_pcd); action [T,14] = action_qpos;
+events (JSON str, meta stripped); cur/nxt [T,2] int16: per arm, index into events of the current / next event of that
+arm (pointer semantics: current = first event of the arm not yet done, -1 none); done_step [T,2]: frame at which the
+current event is done (from event_done), -1 if none; meta_* provenance (source file, git rev, task, level, seed, instance_level).
 """
 from __future__ import annotations
 import glob, os
-from dataclasses import dataclass
-from typing import List, Optional
+from dataclasses import dataclass, field
+from typing import Dict, List
 import numpy as np
-from l3d.events import ContactEvent, dump_plan, load_plan
+from l3d.events import ContactEvent, load_plan
 
 
 @dataclass
-class Episode:
-    qpos: np.ndarray
-    ee_pose: np.ndarray
-    gripper: np.ndarray
+class CacheEpisode:
+    proprio: np.ndarray
+    pcd: np.ndarray
+    pcd_valid: np.ndarray
+    pcd_arm: np.ndarray
     action: np.ndarray
     events: List[ContactEvent]
-    bounds: np.ndarray
-    pcd: Optional[np.ndarray] = None
+    cur: np.ndarray
+    nxt: np.ndarray
+    done_step: np.ndarray
     name: str = ""
+    meta: Dict[str, str] = field(default_factory=dict)
 
-    def __len__(self): return len(self.qpos)
-
-    def proprio(self):  # [T,34]
-        T = len(self.qpos)
-        return np.concatenate([self.qpos, self.ee_pose.reshape(T, -1), self.gripper], 1).astype(np.float32)
+    def __len__(self): return len(self.proprio)
 
 
-def load_episode(path) -> Episode:
+def load_cache(path) -> CacheEpisode:
     z = np.load(path, allow_pickle=False)
-    return Episode(z["qpos"], z["ee_pose"], z["gripper"], z["action"], load_plan(str(z["events"])), z["bounds"].astype(int),
-                   z["pcd"] if "pcd" in z.files else None, os.path.basename(path))
+    meta = {k[5:]: str(z[k]) for k in z.files if k.startswith("meta_")}
+    return CacheEpisode(z["proprio"], z["pcd"], z["pcd_valid"], z["pcd_arm"], z["action"], load_plan(str(z["events"])),
+                        z["cur"].astype(int), z["nxt"].astype(int), z["done_step"].astype(int), os.path.basename(path), meta)
 
 
-def save_episode(path, ep: Episode):
-    d = dict(qpos=ep.qpos.astype(np.float32), ee_pose=ep.ee_pose.astype(np.float32), gripper=ep.gripper.astype(np.float32),
-             action=ep.action.astype(np.float32), events=np.array(dump_plan(ep.events)), bounds=np.asarray(ep.bounds, int))
-    if ep.pcd is not None:
-        d["pcd"] = ep.pcd.astype(np.float16)
-    np.savez_compressed(path, **d)
-
-
-def list_episodes(d) -> List[str]:
-    return sorted(glob.glob(os.path.join(d, "ep_*.npz")))
+def list_cache(d) -> List[str]:
+    return sorted(glob.glob(os.path.join(d, "**", "ep_*.npz"), recursive=True))

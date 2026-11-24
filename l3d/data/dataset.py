@@ -1,13 +1,16 @@
-"""Dataset: samples (episode, t) -> normalized proprio, current/next event tokens, optional pcd, action chunk, done label.
-Augmentation (train only): token jitter/direction/field-dropout (in tokens.build_token), pcd depth noise + subsample."""
+"""Dataset over the training cache (l3d.data.convert): sample (episode, t) -> normalized proprio, per-arm tokens
+[2 arms, 2 (current, next), TOKEN_DIM], sampled wrist cloud (+valid flag, +arm), action chunk, per-arm done label.
+Augmentation (train only): token jitter/direction/field-dropout (tokens.build_token), depth noise on the sampled points.
+
+Done label (arm a): 1 if the arm's current event completes within the next `done_window` frames (= one executed action
+chunk), so that a done decision taken at a chunk boundary means "this chunk finishes the event"; masked out when the
+arm has no current event."""
 from __future__ import annotations
 import hashlib, os
 import numpy as np
 import torch
-from l3d.data.format import load_episode, list_episodes
+from l3d.data.format import load_cache, list_cache
 from l3d.policy.tokens import build_token, TOKEN_DIM
-
-DONE_TAIL = 3  # done label = 1 on the last DONE_TAIL steps of an event segment (hindsight segmentation)
 
 
 def stats_path(data_dir, names):
@@ -18,7 +21,7 @@ def stats_path(data_dir, names):
 
 
 def compute_stats(eps, path=None):
-    P = np.concatenate([e.proprio() for e in eps]); A = np.concatenate([e.action for e in eps])
+    P = np.concatenate([e.proprio for e in eps]); A = np.concatenate([e.action for e in eps])
     s = dict(p_mean=P.mean(0), p_std=P.std(0) + 1e-3, a_min=A.min(0), a_max=A.max(0))
     s["a_max"] = np.maximum(s["a_max"], s["a_min"] + 1e-3)
     if path: np.savez(path, **s)
@@ -32,27 +35,29 @@ class Normalizer:
     def unact(self, a): return (a + 1) / 2 * (self.s["a_max"] - self.s["a_min"]) + self.s["a_min"]
 
 
-def noisy_pcd(p, rng, n_out=256, depth_std=(0.0, 0.005)):
-    """p [N,3] gripper-frame metres. Radial (depth-direction) Gaussian noise + resample to n_out."""
+def noisy_pcd(p, valid, rng, depth_std=(0.0, 0.005)):
+    """p [N,3] gripper-frame metres (already sampled). Radial (depth-direction) Gaussian noise; zeros stay zeros."""
     p = p.astype(np.float32)
-    idx = rng.choice(len(p), n_out, replace=len(p) < n_out)
-    p = p[idx]
+    if not valid:
+        return p
     r = np.linalg.norm(p, axis=1, keepdims=True) + 1e-6
-    return p + p / r * rng.normal(0, rng.uniform(*depth_std), (n_out, 1)).astype(np.float32)
+    return p + p / r * rng.normal(0, rng.uniform(*depth_std), (len(p), 1)).astype(np.float32)
 
 
 class ChunkDataset(torch.utils.data.Dataset):
-    def __init__(self, data_dir, episodes=None, stats=None, horizon=16, use_pcd=False, train=True, aug=None, n_pts=256, seed=0):
-        paths = list_episodes(data_dir)
-        self.eps = episodes if episodes is not None else [load_episode(p) for p in paths]
+    def __init__(self, data_dir=None, episodes=None, stats=None, horizon=16, use_pcd=False, train=True, aug=None,
+                 done_window=8, seed=0, **_):
+        self.eps = episodes if episodes is not None else [load_cache(p) for p in list_cache(data_dir)]
+        for e in self.eps:  # defence in depth: convert already filters
+            assert e.meta.get("instance_level", "L0") == "L0", f"{e.name}: not a train-eligible instance level"
         if stats is None:
-            stats = compute_stats(self.eps, stats_path(data_dir, [e.name for e in self.eps]))
+            stats = compute_stats(self.eps, stats_path(str(data_dir), [e.name for e in self.eps]))
         self.stats, self.norm = stats, Normalizer(stats)
-        self.H, self.use_pcd, self.train, self.n_pts = horizon, use_pcd, train, n_pts
+        self.H, self.use_pcd, self.train, self.W = horizon, use_pcd, train, done_window
         self.aug = (aug if aug is not None else dict(jitter=True, dir_deg=10, drop_p=0.2)) if train else None
         self.idx = [(i, t) for i, e in enumerate(self.eps) for t in range(len(e))]
         self.rng = np.random.default_rng(seed)
-        self._prop = [self.norm.proprio(e.proprio()) for e in self.eps]
+        self._prop = [self.norm.proprio(e.proprio) for e in self.eps]
         self._act = [self.norm.act(e.action) for e in self.eps]
 
     def __len__(self): return len(self.idx)
@@ -60,17 +65,21 @@ class ChunkDataset(torch.utils.data.Dataset):
     def __getitem__(self, k):
         i, t = self.idx[k]
         e = self.eps[i]
-        ev = int(np.searchsorted(e.bounds, t, side="right") - 1)
-        ev = min(ev, len(e.events) - 1)
-        end = e.bounds[ev + 1]
-        nxt = e.events[ev + 1] if ev + 1 < len(e.events) else None
-        ee = e.ee_pose[t]
+        ee = e.proprio[t, 14:32].reshape(2, 9)
+        tok = np.zeros((2, 2, TOKEN_DIM), np.float32)
+        for a in range(2):
+            for r, ix in enumerate((e.cur[t, a], e.nxt[t, a])):
+                tok[a, r] = build_token(e.events[ix] if ix >= 0 else None, ee, self.aug, self.rng)
+        has = e.cur[t] >= 0
+        done = has & ((e.done_step[t] - t) < self.W)
         a = self._act[i][t:t + self.H]
         if len(a) < self.H: a = np.concatenate([a, np.repeat(a[-1:], self.H - len(a), 0)])
-        out = dict(proprio=self._prop[i][t],
-                   tok_cur=build_token(e.events[ev], ee, self.aug, self.rng),
-                   tok_next=build_token(nxt, ee, self.aug, self.rng),
-                   actions=a.astype(np.float32), done=np.float32(t >= end - DONE_TAIL))
+        out = dict(proprio=self._prop[i][t], tok=tok, actions=a.astype(np.float32),
+                   done=done.astype(np.float32), done_mask=has.astype(np.float32))
         if self.use_pcd:
-            out["pcd"] = noisy_pcd(e.pcd[t], self.rng, self.n_pts) if self.train else e.pcd[t][:self.n_pts].astype(np.float32)
+            v = bool(e.pcd_valid[t])
+            p = e.pcd[t].astype(np.float32)
+            out["pcd"] = noisy_pcd(p, v, self.rng) if self.train else p
+            out["pcd_valid"] = np.float32(v)
+            out["pcd_arm"] = np.int64(e.pcd_arm[t] if v else -1)
         return {k: torch.as_tensor(v) for k, v in out.items()}
