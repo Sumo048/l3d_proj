@@ -1,0 +1,8 @@
+name: lgeom
+data_dir: ${L3D_DATA}/data/episodes   # Track A output dir with ep_*.npz (provisional format)
+out_dir: ${L3D_DATA}/ckpt/lgeom
+device: cuda
+threads: 4
+model: {use_pcd: true, horizon: 16, n_action_steps: 8, n_points: 256, emb: 256, dims: [128, 256, 512]}
+aug: {jitter: true, dir_deg: 10, drop_p: 0.2}
+train: {lr: 1.0e-4, batch_size: 256, max_steps: 100000, val_every: 1000, patience: 10, val_frac: 0.1, ckpt_minutes: 5, workers: 8, wd: 1.0e-6}

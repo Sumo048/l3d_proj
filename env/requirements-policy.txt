@@ -1,0 +1,5 @@
+# Track B (policy/training) needs, beyond the RoboTwin env. No diffusers/zarr/hydra dependency by design.
+torch>=2.2
+numpy
+pyyaml
+pytest

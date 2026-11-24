@@ -37,7 +37,7 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 | Track | Status | Notes |
 |---|---|---|
 | A env+labels | launched 2026-11-24 (cap 4 SU) | |
-| B policy | code written; my test run: 3 pass, 1 FAIL (UNet outputs 8 steps vs horizon 16); sent back for fix | RoboTwin DP code is in XPolicyLab submodule (now fetched); B's head is a from-scratch equivalent |
+| B policy | DONE (verified by orchestrator): pytest 6/6 after bound fix; --smoke+resume PASS both; overfit 5 mock eps: lgeom action MSE 0.169@600 -> 0.020@3000 steps (normalized), lblind 0.146@600; ~3.7 steps/s on 4 CPU threads @ batch 32; 22.1M / 24.1M params | GPU-h estimate pending first GPU timing + real dataset size; mock pcd is noise, so pcd path only shape-tested; episode format still DRAFT until Track A's contracts/episode_format.md is reconciled (adapter: l3d/data/format.py) |
 | C eval | offline parts PASS (13 tests); sim parts UNVERIFIED, blocked on A's env + frames.py; 0 SU | executors.py guesses frames API names; needs obs builder; CPU-only rollouts very likely impossible (cuRobo needs CUDA, cameras need Vulkan) |
 | D VLM | launched (cap 4 SU) | |
 | E manifest/report | DONE: local + cross-node drain PASS (flock works on /work Lustre), 10 tests | cpu-interactive allows only 1 job/user at a time; report CSV names are a guess pending aggregate.py |
@@ -53,3 +53,4 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - A6000 → A40 (none on Delta).
 - Manifest path moved out of repo (A2).
 - DP head written from scratch (same ConditionalUnet1D+FiLM design) instead of copying RoboTwin's XPolicyLab DP code.
+- Policy size 22.1M params (brief: about 10–20M); accepted, test bound 25M.
