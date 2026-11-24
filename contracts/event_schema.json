@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l3d/contracts/event_schema.json",
+  "title": "ContactEvent",
+  "description": "FROZEN v1 (2026-11-24). One contact event. All points/vectors in the ROBOT BASE frame of the acting arm's robot (RoboTwin world->base via l3d.frames), metres. A task plan is an ordered list (EventPlan). Changes require a version bump and a note in docs/STATE.md.",
+  "type": "object",
+  "required": ["skill", "arm", "contact_points", "approach_dir", "mask"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "skill": {"enum": ["grasp", "place", "press", "move"]},
+    "arm": {"enum": ["left", "right"]},
+    "contact_points": {
+      "description": "1 point = contact centre; 2 points = where each finger lands (defines closing axis). For place/move: the point on the held object/gripper that should reach target (centre of grasp if unknown).",
+      "type": "array", "minItems": 1, "maxItems": 2,
+      "items": {"$ref": "#/$defs/vec3"}
+    },
+    "approach_dir": {"description": "Unit vector of gripper travel into contact.", "$ref": "#/$defs/vec3"},
+    "target_point": {"description": "Where the contacted object should end up (place/move), or the end of the press stroke (press). Null if absent.", "oneOf": [{"$ref": "#/$defs/vec3"}, {"type": "null"}]},
+    "waypoints": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/vec3"}},
+    "mask": {
+      "description": "Which optional fields are present/valid. closing_axis is true iff contact_points has 2 entries and they are to be used.",
+      "type": "object", "additionalProperties": false,
+      "required": ["closing_axis", "approach_dir", "target_point", "waypoints"],
+      "properties": {
+        "closing_axis": {"type": "boolean"},
+        "approach_dir": {"type": "boolean"},
+        "target_point": {"type": "boolean"},
+        "waypoints": {"type": "boolean"}
+      }
+    },
+    "meta": {
+      "description": "Not visible to policies. Provenance only (task, episode, source=oracle|vlm, segment step range, object id). Executors MUST NOT read it.",
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "vec3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+  }
+}
