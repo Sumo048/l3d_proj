@@ -17,6 +17,11 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - Shared notes say: login nodes cap CPU/mem (heavy builds in a short job); avoid `/work/nvme`; `quota` once hung (it worked for us today).
 - Rendering risk: SAPIEN/RoboTwin needs Vulkan; CPU nodes have no GPU, and A100 Vulkan support is uncertain. Assume rollouts and data generation need A40 nodes until track A proves otherwise.
 
+## Queue observations (2026-11-24 ~02:30)
+- gpuA40x4: 2186 pending / 279 running; gpuA40x4-preempt 630 pending; gpuA40x4-interactive 20 pending / 18 running; cpu-interactive 7 pending.
+- Fairshare for bjmd-delta-gpu user = 0.035 (low). Batch GPU waits likely days.
+- Strategy: submit batch GPU workers as soon as real units exist (wait overlaps dev); use 1 h interactive jobs (2x cost) for smoke and for short units when batch is stuck. Interactive-only execution of the brief's plan would cost ~2x SU; watch the grant.
+
 ## Assumptions (orchestrator)
 - A1. Contract v1 frozen: `contracts/event_schema.json`, `l3d/events.py`, `contracts/manifest_format.md`.
 - A2. Manifest lives at `$L3D_DATA/manifest/units.jsonl` (not in git) so worktrees and jobs share it.
@@ -26,11 +31,11 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 ## Tracks
 | Track | Status | Notes |
 |---|---|---|
-| A env+labels | launched | |
-| B policy | launched | |
-| C eval | launched | |
-| D VLM | launched | |
-| E manifest/report | launched | |
+| A env+labels | launched 2026-11-24 (cap 4 SU) | |
+| B policy | launched (cap 1 SU) | |
+| C eval | launched (cap 3 SU) | |
+| D VLM | launched (cap 4 SU) | |
+| E manifest/report | launched (0 GPU SU) | |
 
 ## Gates
 - G1: not reached. G2: not reached.
