@@ -42,6 +42,15 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - After the A40 interactive sign-of-life job (24484160) ends: submit a 4-GPU A40 interactive worker into that slot (1 h, ~8 SU) if the gate is open.
 - Budget guard: ask the user if projected spend passes 80 SU.
 
+## DeltaAI as second system (user request 2026-11-24 ~17:15)
+Facts (checked today): passwordless `ssh -o BatchMode=yes gh-login.delta.ncsa.illinois.edu` works from Delta; account bjmd-dtai-gh balance 445 SU; 4x GH200 (~96 GB) per node; `ghx4-interactive` (≤2 h, ≤2 nodes, 1 job/user, ~2 SU/GPU-h) estimated start *immediately* for 1 or 4 GPUs; `ghx4` batch estimated start 2026-11-29. /work/hdd and /projects are shared (same paths and uid); /u is not, so DeltaAI jobs run from `$L3D_DATA/code_mirror/` (rsync of the worktree, REV file). Cross-system flock on /work/hdd verified (Delta holds → DeltaAI gets EAGAIN; release → DeltaAI acquires), so ONE manifest serves both systems. Never /work/nvme.
+Constraint: SAPIEN and mplib publish no aarch64 wheels (pip download: "from versions: none"), so the simulator stays on Delta. vLLM and torch have aarch64 wheels.
+Split:
+- Delta (x86 A40): all simulation: labels, rollouts for E1/E2/E3 (preempt workers + A40-interactive whole-node workers). A100 render ability tested by job 24492760.
+- DeltaAI (GH200): policy training (L-blind, L-geom, extra seeds), all VLM work (sanity, E2 plan precompute), any CPU/GPU post-processing. Interactive 2 h windows, up to 8 GPUs per job.
+Manifest: units carry optional `res.arch` = x86_64 (default) | aarch64 | any; workers claim only matching units (l3d.manifest.arch_ok).
+Budget: DeltaAI SU is separate from the Delta grant; current spend under the shared notes' 20 SU discretionary DeltaAI pool; a DeltaAI grant has been asked for.
+
 ## Known compute-waste risks (fix before queuing real units)
 - R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
 - R2: RoboTwin rollouts likely need a GPU node (cuRobo CUDA + Vulkan cameras) per Track C's code reading; unconfirmed until Track A's env runs.

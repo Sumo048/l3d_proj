@@ -8,7 +8,7 @@ with the `flock` option = cluster-coherent). Set L3D_LOCK=excl to use an O_EXCL
 lock file (units.lock.x) with stale detection (holder removed after 120 s) instead,
 for filesystems where flock is node-local.
 """
-import argparse, contextlib, fcntl, json, os, socket, sys, tempfile, time
+import argparse, contextlib, fcntl, json, os, platform, socket, sys, tempfile, time
 
 STALE_SEC = 600
 DEFAULT_DATA = "/work/hdd/bjmd/sbhattacharya5/l3d"
@@ -134,6 +134,13 @@ def is_ready(u, by_id):
             and all(by_id.get(d, {}).get("state") == "done" for d in u["deps"]))
 
 
+def arch_ok(u, machine=None):
+    """res.arch: "x86_64" (default: Delta, where the simulator lives), "aarch64" (DeltaAI) or "any".
+    Added 2026-11-24 (orchestrator) when DeltaAI joined; units without the key stay on x86_64."""
+    want = u["res"].get("arch", "x86_64")
+    return want == "any" or want == (machine or platform.machine())
+
+
 def wants_gpu(u):
     return u["res"].get("gpus", 0) > 0 or bool(u["res"].get("render"))
 
@@ -152,6 +159,8 @@ def claim(owner, free, walltime_left_min=1e9, gpu_worker=False, now=None, path=N
             if len(out) >= max_units:
                 break
             if not is_ready(u, by_id) or wants_gpu(u) != bool(gpu_worker):
+                continue
+            if not arch_ok(u):
                 continue
             r = u["res"]
             if r["gpus"] > g or r["cpus"] > c or r["mem_gb"] > m or r["est_min"] + 5 > walltime_left_min:
