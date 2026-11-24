@@ -7,6 +7,7 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - Large files: `L3D_DATA=/work/hdd/bjmd/sbhattacharya5/l3d` (assets, data, weights, ckpt, envs, cache, logs, manifest).
 - Deadline: "as soon as possible".
 - Allowed without asking: git init + local commits (no push); sbatch/scancel of own `l3d_*` jobs only; preempt and interactive partitions; downloads from HF/GitHub/pypi.
+- **User rule (2026-11-24): never waste compute; no interactive/allocated job may sit idle.** Every job runs a fixed command and exits; workers exit when nothing is ready; audit squeue after every job.
 - Not allowed / not asked: paid APIs (E4 teacher swap uses open models only unless the user says otherwise).
 
 ## Cluster facts (detected)
@@ -33,9 +34,9 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 |---|---|---|
 | A env+labels | launched 2026-11-24 (cap 4 SU) | |
 | B policy | launched (cap 1 SU) | |
-| C eval | launched (cap 3 SU) | |
+| C eval | offline parts PASS (13 tests); sim parts UNVERIFIED, blocked on A's env + frames.py; 0 SU | executors.py guesses frames API names; needs obs builder; CPU-only rollouts very likely impossible (cuRobo needs CUDA, cameras need Vulkan) |
 | D VLM | launched (cap 4 SU) | |
-| E manifest/report | launched (0 GPU SU) | |
+| E manifest/report | DONE: local + cross-node drain PASS (flock works on /work Lustre), 10 tests | cpu-interactive allows only 1 job/user at a time; report CSV names are a guess pending aggregate.py |
 
 ## Gates
 - G1: not reached. G2: not reached.
