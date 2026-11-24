@@ -23,6 +23,11 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 - Fairshare for bjmd-delta-gpu user = 0.035 (low). Batch GPU waits likely days.
 - Strategy: submit batch GPU workers as soon as real units exist (wait overlaps dev); use 1 h interactive jobs (2x cost) for smoke and for short units when batch is stuck. Interactive-only execution of the brief's plan would cost ~2x SU; watch the grant.
 
+## BLOCKER: GPU access (2026-11-24 04:05)
+- All GPU *interactive* partitions allow 1 submitted job per user (gpua40x4intqos, gpua100x4intqos, gpua100x8intqos, gpuh200x8intqos: MaxSubmitPU=1). The A40, A100x4 and A100x8 interactive slots are already taken by the user's other project's pending jobs (24428129, 24414116, 24449717). Track A's interactive attempts were all rejected (QOSMaxSubmitJobPerUserLimit).
+- sbatch --test-only estimates for 1 GPU, 30 min: gpuA40x4 batch → 2026-12-08; gpuA100x4 → 12-01; gpuA40x4-preempt → 11-25 09:00; gpuH200x8-interactive → 11-24 07:00 (~6 SU/GPU-h, Vulkan untested).
+- Current plan (no user input yet): queue on gpuA40x4-preempt (job 24461581 = Track A sim test; 24455792 = Track D VLM sanity). Asked the user whether to free the A40 interactive slot or allow H200 interactive.
+
 ## Known compute-waste risks (fix before queuing real units)
 - R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
 - R2: RoboTwin rollouts likely need a GPU node (cuRobo CUDA + Vulkan cameras) per Track C's code reading; unconfirmed until Track A's env runs.
@@ -36,7 +41,7 @@ Last updated: 2026-11-24 (orchestrator). Keep this current; newest notes at top 
 ## Tracks
 | Track | Status | Notes |
 |---|---|---|
-| A env+labels | launched 2026-11-24 (cap 4 SU) | |
+| A env+labels | env PASS (py3.10, sapien 3.0.0b1, cuRobo 0.7.8, assets 14 GB); notes, split (brief's 10/4 stands), frames, Route A pipeline written; numpy frame tests 4/4; sim tests, label smoke and label check NOT RUN (no GPU); 0 SU | rendering needs GPU+Vulkan; cuRobo needs CUDA to import; no depth in pre-collected data → Route A; L1 unavailable for place_empty_cup and beat_block_hammer (fixed object id); click_bell has 2 bells |
 | B policy | DONE (verified by orchestrator): pytest 6/6 after bound fix; --smoke+resume PASS both; overfit 5 mock eps: lgeom action MSE 0.169@600 -> 0.020@3000 steps (normalized), lblind 0.146@600; ~3.7 steps/s on 4 CPU threads @ batch 32; 22.1M / 24.1M params | GPU-h estimate pending first GPU timing + real dataset size; mock pcd is noise, so pcd path only shape-tested; episode format still DRAFT until Track A's contracts/episode_format.md is reconciled (adapter: l3d/data/format.py) |
 | C eval | offline parts PASS (13 tests); sim parts UNVERIFIED, blocked on A's env + frames.py; 0 SU | executors.py guesses frames API names; needs obs builder; CPU-only rollouts very likely impossible (cuRobo needs CUDA, cameras need Vulkan) |
 | D VLM | launched (cap 4 SU) | |
