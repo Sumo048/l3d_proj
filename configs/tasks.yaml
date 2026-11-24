@@ -1,0 +1,24 @@
+# Task split (track A). Classification derived from envs/<task>.py play_once (RoboTwin ea8b211); see docs/task_split.md.
+# kind: grasp_place = grasp_actor ... place_actor (events grasp + place); press = hover + descend + retreat (event press)
+# arms: which arm acts is chosen by object x (x<0 -> left) unless noted; dual = both arms in one episode
+version: 1
+embodiment: aloha-agilex
+split_rule: each held-out task uses only skills/field combinations present in the train events
+levels: {L0: train tasks / seen instances / clean, L1: train tasks / held-out instances / clean, L2: train tasks / seen instances / domain-randomized, L3: held-out tasks}
+tasks:
+  # ---------------- train ----------------
+  pick_diverse_bottles:   {split: train, kind: grasp_place, arms: dual,  events: [grasp, place], closing_axis: true,  place_noopen: true,  instances_vary: true}
+  place_empty_cup:        {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  instances_vary: false}
+  place_container_plate:  {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  instances_vary: true}
+  place_object_stand:     {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  instances_vary: true}
+  place_shoe:             {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  instances_vary: true}
+  move_can_pot:           {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  instances_vary: true}
+  place_bread_basket:     {split: train, kind: grasp_place, arms: single_or_dual, events: [grasp, place], closing_axis: true, instances_vary: true, notes: "1-2 breads, sequential single-arm or simultaneous dual-arm"}
+  click_bell:             {split: train, kind: press, arms: single, events: [press], object_attr: bell,    contact_id: 0, closing_axis: false, instances_vary: true}
+  press_stapler:          {split: train, kind: press, arms: single, events: [press], object_attr: stapler, contact_id: 2, closing_axis: false, instances_vary: true}
+  beat_block_hammer:      {split: train, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true,  place_noopen: true, instances_vary: false, notes: "place = strike block at functional point; hammer id fixed"}
+  # ---------------- held out (L3) ----------------
+  click_alarmclock:       {split: heldout, kind: press, arms: single, events: [press], object_attr: alarm, contact_id: 0, closing_axis: false}
+  place_mouse_pad:        {split: heldout, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true}
+  place_phone_stand:      {split: heldout, kind: grasp_place, arms: single, events: [grasp, place], closing_axis: true}
+  place_bread_skillet:    {split: heldout, kind: grasp_place, arms: dual, events: [grasp, place], closing_axis: true, place_noopen: true, notes: "skillet 'move_to_pose' is labelled as a place event without release (same as pick_diverse_bottles / beat_block_hammer)"}

@@ -1,0 +1,220 @@
+version: 1
+frac: 0.25
+method: sha1 rank per category, see l3d/labels/instances.py
+categories:
+  001_bottle:
+    train:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 8
+    - 9
+    - 10
+    - 12
+    - 13
+    - 14
+    - 15
+    - 17
+    - 18
+    - 19
+    heldout:
+    - 5
+    - 6
+    - 7
+    - 11
+    - 16
+  002_bowl:
+    train:
+    - 2
+    - 3
+    - 5
+    heldout:
+    - 1
+  003_plate:
+    train:
+    - 0
+    heldout: []
+  019_coaster:
+    train:
+    - 0
+    heldout: []
+  020_hammer:
+    train:
+    - 0
+    heldout: []
+  021_cup:
+    train:
+    - 0
+    - 1
+    - 4
+    - 5
+    - 6
+    - 7
+    heldout:
+    - 2
+    - 3
+  041_shoe:
+    train:
+    - 0
+    - 1
+    - 3
+    - 4
+    - 5
+    - 6
+    - 8
+    - 9
+    heldout:
+    - 2
+    - 7
+  047_mouse:
+    train:
+    - 1
+    - 2
+    heldout:
+    - 0
+  048_stapler:
+    train:
+    - 1
+    - 2
+    - 3
+    - 5
+    - 6
+    heldout:
+    - 0
+    - 4
+  050_bell:
+    train:
+    - 1
+    heldout:
+    - 0
+  057_toycar:
+    train:
+    - 0
+    - 3
+    - 4
+    - 5
+    heldout:
+    - 1
+    - 2
+  060_kitchenpot:
+    train:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 6
+    heldout:
+    - 0
+    - 5
+  073_rubikscube:
+    train:
+    - 0
+    - 2
+    heldout:
+    - 1
+  074_displaystand:
+    train:
+    - 0
+    - 1
+    - 2
+    - 4
+    heldout:
+    - 3
+  075_bread:
+    train:
+    - 1
+    - 3
+    - 5
+    - 6
+    heldout:
+    - 0
+  076_breadbasket:
+    train:
+    - 0
+    - 1
+    - 3
+    - 4
+    heldout:
+    - 2
+  079_remotecontrol:
+    train:
+    - 0
+    - 1
+    - 2
+    - 4
+    - 6
+    heldout:
+    - 3
+    - 5
+  105_sauce-can:
+    train:
+    - 0
+    - 2
+    - 4
+    - 5
+    heldout:
+    - 6
+tasks:
+  pick_diverse_bottles:
+    primary:
+    - 001_bottle
+    secondary: []
+    l1_available: true
+  place_empty_cup:
+    primary:
+    - 021_cup
+    secondary:
+    - 019_coaster
+    l1_available: false
+  place_container_plate:
+    primary:
+    - 002_bowl
+    - 021_cup
+    secondary:
+    - 003_plate
+    l1_available: true
+  place_object_stand:
+    primary:
+    - 047_mouse
+    - 048_stapler
+    - 050_bell
+    - 073_rubikscube
+    - 057_toycar
+    - 079_remotecontrol
+    secondary:
+    - 074_displaystand
+    l1_available: true
+  place_shoe:
+    primary:
+    - 041_shoe
+    secondary: []
+    l1_available: true
+  move_can_pot:
+    primary:
+    - 105_sauce-can
+    secondary:
+    - 060_kitchenpot
+    l1_available: true
+  place_bread_basket:
+    primary:
+    - 075_bread
+    secondary:
+    - 076_breadbasket
+    l1_available: true
+  click_bell:
+    primary:
+    - 050_bell
+    secondary: []
+    l1_available: true
+  press_stapler:
+    primary:
+    - 048_stapler
+    secondary: []
+    l1_available: true
+  beat_block_hammer:
+    primary:
+    - 020_hammer
+    secondary: []
+    l1_available: false
