@@ -49,7 +49,7 @@ Split:
 - Delta (x86 A40): all simulation: labels, rollouts for E1/E2/E3 (preempt workers + A40-interactive whole-node workers). A100 render ability tested by job 24492760.
 - DeltaAI (GH200): policy training (L-blind, L-geom, extra seeds), all VLM work (sanity, E2 plan precompute), any CPU/GPU post-processing. Interactive 2 h windows, up to 8 GPUs per job.
 Manifest: units carry optional `res.arch` = x86_64 (default) | aarch64 | any; workers claim only matching units (l3d.manifest.arch_ok).
-Budget: DeltaAI SU is separate from the Delta grant; current spend under the shared notes' 20 SU discretionary DeltaAI pool; a DeltaAI grant has been asked for.
+Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate from the Delta grant. User rule: this project takes priority; other-project jobs holding the DeltaAI interactive slot may be cancelled (save specs first).
 
 ## Known compute-waste risks (fix before queuing real units)
 - R1 (2026-11-24): cold `import torch` from a venv on /work/hdd took 4m45s on the login node. Every job unit would pay this. Plan: worker stages the env once per job to node-local /tmp (tar or squashfs of $L3D_DATA/envs/<env>, measured before adopting), units run from the local copy. Measure on the first GPU job.
