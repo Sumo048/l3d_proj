@@ -4,6 +4,7 @@ from l3d import manifest as M
 
 
 def U(i, deps=(), **res):
+    res.setdefault("arch", "any")  # scheduling tests must pass on Delta (x86_64) and DeltaAI (aarch64)
     return {"id": i, "cmd": "true", "deps": list(deps), "res": res}
 
 
@@ -92,6 +93,14 @@ class T(unittest.TestCase):
         finally:
             del os.environ["L3D_LOCK"]
 
+
+
+class Arch(unittest.TestCase):
+    def test_arch_routing(self):
+        u = lambda a=None: {"res": {} if a is None else {"arch": a}}
+        self.assertTrue(M.arch_ok(u(), "x86_64")); self.assertFalse(M.arch_ok(u(), "aarch64"))
+        self.assertTrue(M.arch_ok(u("aarch64"), "aarch64")); self.assertFalse(M.arch_ok(u("aarch64"), "x86_64"))
+        self.assertTrue(M.arch_ok(u("any"), "aarch64")); self.assertTrue(M.arch_ok(u("any"), "x86_64"))
 
 if __name__ == "__main__":
     unittest.main()

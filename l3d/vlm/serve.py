@@ -37,7 +37,7 @@ MODELS: Dict[str, dict] = {
 
 def server_cmd(model: str, port: int) -> List[str]:
     m = MODELS[model]
-    exe = os.path.join(L3D_DATA, "envs/vlm/bin/vllm")
+    exe = os.path.join(os.environ.get("L3D_VLM_ENV", os.path.join(L3D_DATA, "envs/vlm")), "bin/vllm")
     return [exe, "serve", os.path.join(L3D_DATA, "weights", m["path"]), "--served-model-name", m["served"],
             "--port", str(port), "--host", "127.0.0.1", "--dtype", "bfloat16", *m["args"]]
 

@@ -62,6 +62,7 @@ def run(cfg, resume=True, max_steps=None, log=print):
     dl = torch.utils.data.DataLoader(tr, bs, shuffle=True, drop_last=len(tr) > bs, num_workers=t.get("workers", 0), persistent_workers=t.get("workers", 0) > 0)
     vdl = torch.utils.data.DataLoader(va, bs, shuffle=False) if va else None
     model = build_model(cfg).to(dev)
+    log(f"device={dev} batch_size={bs} workers={t.get('workers', 0)}")
     log(f"params: {sum(p.numel() for p in model.parameters()) / 1e6:.2f}M  train_samples={len(tr)} val_eps={len(va_e)}")
     opt = torch.optim.AdamW(model.parameters(), lr=t["lr"], weight_decay=t.get("wd", 1e-6))
     step, best, bad = 0, 1e9, 0
@@ -110,6 +111,9 @@ def main():
     ap.add_argument("--cfg", required=True); ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--overfit", action="store_true", help="5 mock episodes, no aug, report loss + action MSE")
     ap.add_argument("--steps", type=int); ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--device", default=None, help="override cfg device (smoke/overfit default to cpu)")
+    ap.add_argument("--batch-size", type=int, default=None, help="override batch size in smoke/overfit (default 32)")
+    ap.add_argument("--workers", type=int, default=None, help="override dataloader workers in smoke/overfit (default 0)")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.cfg))
     cfg["data_dir"] = os.path.expandvars(cfg["data_dir"]); cfg["out_dir"] = os.path.expandvars(cfg["out_dir"])
@@ -122,7 +126,9 @@ def main():
         cfg = copy.deepcopy(cfg)
         cfg["data_dir"] = write_mock_dataset(os.path.join(tmp, "data"), n=5 if a.overfit else 6)  # mock labels -> convert
         cfg["out_dir"] = os.path.join(tmp, "out"); cfg["device"] = "cpu"; cfg["train"]["workers"] = 0
-        cfg["train"].update(batch_size=32, log_every=10, val_every=10**9)
+        cfg["train"].update(batch_size=a.batch_size or 32, log_every=10, val_every=10**9)
+        if a.device: cfg["device"] = a.device
+        if a.workers is not None: cfg["train"]["workers"] = a.workers
         if a.overfit:
             cfg["aug"] = dict(jitter=False, dir_deg=0, drop_p=0.0); cfg["train"]["val_frac"] = 0.0; cfg["train"]["lr"] = 3e-4
         steps = a.steps or (600 if a.overfit else 20)

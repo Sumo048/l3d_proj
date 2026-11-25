@@ -1,0 +1,12 @@
+# DeltaAI (aarch64 GH200, sm_90, driver 595). Env: $L3D_DATA/envs/deltaai/vlm = venv --system-site-packages on
+# /sw/user/python/miniforge3-vllm-0.33.0 (module python/vllm/0.33.0, Python 3.12.9, CUDA 13). bin/vllm symlinked to it.
+vllm==0.33.0
+torch==2.14.0+cu130
+transformers==5.20.2
+flashinfer-python==0.7.2.post1
+openai==3.46.0
+pillow==13.0.0
+numpy==2.3.5
+PyYAML==6.0.3
+# Train env: $L3D_DATA/envs/deltaai/train = venv --system-site-packages on module python/miniforge3_pytorch/2.15.0
+# (torch 2.15.0+cu132, Python 3.12.9) + pyyaml numpy pytest (numpy 2.5.4 in venv).
