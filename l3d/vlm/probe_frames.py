@@ -27,7 +27,9 @@ def main(argv=None):
     for e in range(a.n):
         f = h5py.File(os.path.join(a.src, f"data/episode{e}.hdf5"))
         c = "observation/head_camera/"
-        im = cv2.imdecode(np.frombuffer(f[c + "rgb"][0], np.uint8), 1)[:, :, ::-1]
+        # RoboTwin encodes RGB arrays with cv2.imencode, so the decoded array is already RGB.
+        # (Fixed 2026-11-24: an extra [:, :, ::-1] here swapped channels; the "blue cup" rendered orange.)
+        im = cv2.imdecode(np.frombuffer(f[c + "rgb"][0], np.uint8), 1)
         K = f[c + "intrinsic_cv"][0].astype(np.float64)
         E = np.vstack([f[c + "extrinsic_cv"][0], [0, 0, 0, 1]]).astype(np.float64)
         c2w = np.linalg.inv(E)
