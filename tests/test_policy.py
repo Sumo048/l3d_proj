@@ -214,3 +214,13 @@ def test_param_count_in_range():
         cfg = yaml.safe_load(open(os.path.join(ROOT, "configs", name + ".yaml")))
         n = sum(p.numel() for p in build_model(cfg).parameters()) / 1e6
         print(name, f"{n:.2f}M"); assert 10 <= n <= 25
+
+
+def test_eval_seeds_never_reach_training(tmp_path):
+    """Leakage guard: oracle-cached eval-seed episodes live in the labels folder; convert and the loader skip them."""
+    from l3d.data.format import list_cache, EVAL_SEED_MIN
+    for name in ("ep_0000005.npz", f"ep_{EVAL_SEED_MIN:07d}.npz", "ep_0200003.npz"):
+        (tmp_path / name).write_bytes(b"")
+    assert [os.path.basename(p) for p in list_cache(str(tmp_path))] == ["ep_0000005.npz"]
+    assert C.eligible(dict(success=True, instance_level="L0", seed=7))
+    assert not C.eligible(dict(success=True, instance_level="L0", seed=EVAL_SEED_MIN))

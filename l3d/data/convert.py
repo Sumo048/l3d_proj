@@ -31,7 +31,9 @@ def git_rev() -> str:
 
 
 def eligible(side: dict, levels=ELIGIBLE_LEVELS) -> bool:
-    return bool(side.get("success", False)) and side.get("instance_level") in levels
+    from l3d.data.format import EVAL_SEED_MIN
+    return (bool(side.get("success", False)) and side.get("instance_level") in levels
+            and int(side.get("seed", EVAL_SEED_MIN)) < EVAL_SEED_MIN)  # never convert eval-seed episodes
 
 
 def arm_pointers(events, event_idx, event_done, info=None):

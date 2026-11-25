@@ -114,9 +114,10 @@ def main():
     ap.add_argument("--device", default=None, help="override cfg device (smoke/overfit default to cpu)")
     ap.add_argument("--batch-size", type=int, default=None, help="override batch size in smoke/overfit (default 32)")
     ap.add_argument("--workers", type=int, default=None, help="override dataloader workers in smoke/overfit (default 0)")
+    ap.add_argument("--out-dir", default=None, help="override cfg out_dir (e.g. per-seed checkpoint dir)")
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.cfg))
-    cfg["data_dir"] = os.path.expandvars(cfg["data_dir"]); cfg["out_dir"] = os.path.expandvars(cfg["out_dir"])
+    cfg["data_dir"] = os.path.expandvars(cfg["data_dir"]); cfg["out_dir"] = os.path.expandvars(a.out_dir or cfg["out_dir"])
     logf = open(os.path.join(L3D, "logs", "trackB", f"train_{cfg['name']}{'_smoke' if a.smoke else ''}.log"), "a")
     def log(s):
         print(s, flush=True); logf.write(s + "\n"); logf.flush()
@@ -151,6 +152,9 @@ def main():
         else:
             run(cfg, max_steps=steps, resume=False, log=log)
     else:
+        if a.device: cfg["device"] = a.device                      # real runs honour the overrides too
+        if a.batch_size: cfg["train"]["batch_size"] = a.batch_size
+        if a.workers is not None: cfg["train"]["workers"] = a.workers
         run(cfg, resume=not a.no_resume, max_steps=a.steps, log=log)
 
 

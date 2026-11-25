@@ -39,5 +39,16 @@ def load_cache(path) -> CacheEpisode:
                         z["cur"].astype(int), z["nxt"].astype(int), z["done_step"].astype(int), os.path.basename(path), meta)
 
 
+# Seeds >= EVAL_SEED_MIN are evaluation scenes (contracts/seeds.md: L0 eval = 100000+i, ...). The oracle caches expert
+# runs on eval seeds in the same labels folder, so training must never read them (leakage guard, 2026-11-25).
+EVAL_SEED_MIN = 100000
+
+
+def seed_from_name(path) -> int:
+    return int(os.path.basename(path).split("_")[1].split(".")[0])
+
+
 def list_cache(d) -> List[str]:
-    return sorted(glob.glob(os.path.join(d, "**", "ep_*.npz"), recursive=True))
+    """Training cache files, excluding any evaluation-seed episode."""
+    return sorted(p for p in glob.glob(os.path.join(d, "**", "ep_*.npz"), recursive=True)
+                  if seed_from_name(p) < EVAL_SEED_MIN)
