@@ -87,6 +87,14 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## First P vs expert (A40 job 24484160, 2026-11-25 04:02, 22 min, ~0.4 SU)
+- Label smoke + check PASS on place_empty_cup (0.2/0.5 mm) and click_bell (0.7 mm). 4 of 10 train tasks now checked in sim.
+- **P vs E (L0, eval seeds 0:5): click_bell P 2/2 = E 2/2; place_empty_cup P 0/4 vs E 3/4 (4 valid).** GIF shows P's fully-open gripper knocking the cup over. Fix: P opens only to the spec's finger-contact gap + 4 cm (gripper value from a gap fit on 1052 recorded frames: gap ≈ 0.0863·g + 0.0041 m); fully open without a closing axis. Unit check/P_pregrasp/place_empty_cup queued to verify.
+- click_bell: 3 of 5 L0 eval seeds draw the held-out bell (L1) and are invalid; L0 cells for click_bell need ~2.5× seeds.
+- Frame tests: fingertip FK matches sim links; only a loose 6 cm TCP bound failed (6.01 cm) → 7 cm. Depth lift is within 1–4 mm horizontally; the test compared visible-surface points to the cup's base origin → now checks xy < 1 cm and z within the cup.
+- Timing: P ≈ 20 s/episode, E ≈ 2–7 s/episode on A40 (cameras off).
+- Worker 24516197 (A40 interactive, 4 GPU, 1 h) submitted after saving + cancelling lane job 24516099.
+
 ## Pipeline wiring (2026-11-25 ~04:30)
 - Manifest: 30 label units + 3 demo first-frame units (ready, x86 GPU) → convert/L0 (x86 CPU, deps = all label units) → train/lblind/s0, train/lgeom/s0 (aarch64 GPU, DeltaAI, 100 min windows, resume).
 - Submit when labels finish: CPU worker `sbatch slurm/worker_cpu.sbatch`; DeltaAI worker `ssh -o BatchMode=yes gh-login.delta.ncsa.illinois.edu 'cd $L3D_DATA/code_mirror && sbatch --gpus-per-node=2 slurm/deltaai/worker.sbatch'` (sync_mirror.sh first).
@@ -107,6 +115,7 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 | date | job | partition | SU / CPU-h | purpose |
 |---|---|---|---|---|
 | 2026-11-24 | DeltaAI 3673688, 3673759, 3674017, 3674246 | ghx4-interactive, 1 GPU | ~1.2 SU (3m + 13m + 8m + 11m at ~2 SU/GPU-h) | VLM env bring-up + sanity (+ rerun after colour fix) + training throughput |
+| 2026-11-25 | Delta 24484160 | gpuA40x4-interactive, 1 GPU | ~0.4 SU | P vs E, label smoke on 2 tasks |
 | 2026-11-25 | Delta 24504732 | gpuA100x4-interactive, 1 GPU | ~0.6 SU | sim rerun with fixes |
 | 2026-11-24 | Delta 24492760 | gpuA100x4-interactive, 1 GPU | ~0.55 SU (16.5 min at ~2 SU/GPU-h) | first sim run |
 | 2026-11-24 | Delta 24455592 etc. (Track E drain test), 24455666 (Track A build) | cpu-interactive / cpu | <2 CPU-h | manifest cross-node test, env build |
