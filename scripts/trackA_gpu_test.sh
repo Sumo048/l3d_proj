@@ -13,4 +13,8 @@ for t in ${TASKS:-place_empty_cup click_bell}; do
   $PY -m l3d.labels.generate --task $t --smoke --out $L3D_DATA/data/labels_smoke --debug-dir $PWD/debug/labels 2>&1 | tail -15
   $PY -m l3d.labels.check --task $t --root $L3D_DATA/data/labels_smoke 2>&1 | tail -8
 done
+if nvidia-smi -L | grep -q A100; then
+echo "== rollout GIFs (status page; failure-isolated, not eval data)"
+PYTHONPATH=$PWD timeout 900 $PY scripts/record_rollout_gifs.py --tasks $(echo ${TASKS:-place_empty_cup click_bell} | tr " " ",") --executors E,P --seed 0 2>&1 | grep -E "^(GIF|GIFFAIL|SKIP)|Error" | tail -12
+fi
 echo TRACKA_TEST_DONE

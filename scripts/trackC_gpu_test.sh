@@ -32,4 +32,6 @@ for (task, ex), rs in sorted(t.items()):
     print(f"{task:18s} {ex}: success {sum(r['success'] for r in v)}/{len(v)} (invalid {len(rs)-len(v)})  "
           f"sec/episode mean {sum(r['wall_s'] for r in rs)/max(1,len(rs)):.1f}")
 PYEOF
+echo "== rollout GIFs (status page; failure-isolated, not eval data)"
+PYTHONPATH=$PWD timeout 900 $PY scripts/record_rollout_gifs.py --tasks $TASKS --executors E,P --seed 0 2>&1 | grep -E "^(GIF|GIFFAIL|SKIP)|Error" | tail -12
 echo TRACKC_TEST_DONE
