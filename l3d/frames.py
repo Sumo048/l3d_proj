@@ -208,6 +208,10 @@ def ee_pose_fk(env, arm: str, qpos=None, tcp: bool = False) -> np.ndarray:
         qpos = ent.get_qpos()
     ee_joint = env.robot.left_ee if arm == "left" else env.robot.right_ee
     T = _fk_link_pose_base(env, arm, ee_joint.get_child_link().get_name(), qpos)
+    # RoboTwin starts from the JOINT's global pose = child link pose * joint.pose_in_child. Using the child link
+    # alone was off by exactly 180 deg (sim test 2026-11-24, A100 job 24492760); positions matched.
+    pic = ee_joint.get_pose_in_child()
+    T = T @ pose_to_mat(np.concatenate([pic.p, pic.q]))
     GD, dis = _ee_conversion(env, arm, tcp)
     out = np.eye(4)
     out[:3, :3] = T[:3, :3] @ GD

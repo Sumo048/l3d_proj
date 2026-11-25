@@ -21,47 +21,32 @@ STRIDE = 20          # 250 Hz physics -> 12.5 fps
 MAX_FRAMES = 300
 
 
-class _SceneProxy:
-    """Delegates everything to the real sapien scene; step() also records a head-camera frame every STRIDE steps."""
+_REC = {"env": None, "sink": None, "n": 0}
 
-    def __init__(self, scene, env, sink):
-        object.__setattr__(self, "_s", scene)
-        object.__setattr__(self, "_env", env)
-        object.__setattr__(self, "_sink", sink)
-        object.__setattr__(self, "_n", 0)
+
+def install_recorder():
+    """Wrap sapien.Scene.step at the class level (SAPIEN 3 defines Scene in Python, sapien/wrapper/scene.py).
+    A per-instance proxy broke RoboTwin on the first run ("'Scene' object has no attribute 'scene'")."""
+    import sapien
+    if getattr(sapien.Scene, "_l3d_rec", False):
+        return
+    orig = sapien.Scene.step
 
     def step(self, *a, **k):
-        r = self._s.step(*a, **k)
-        n = self._n + 1
-        object.__setattr__(self, "_n", n)
-        if n % STRIDE == 0 and len(self._sink) < MAX_FRAMES and getattr(self._env, "cameras", None) is not None:
-            try:
-                from l3d.labels.debug import head_rgb_and_cam
-                self._sink.append(head_rgb_and_cam(self._env)[0])
-            except Exception:
-                pass
-        return r
-
-    def __getattr__(self, k):
-        return getattr(self._s, k)
-
-    def __setattr__(self, k, v):
-        setattr(self._s, k, v)
-
-
-def install_recorder(env, sink):
-    cls = type(env)
-    if getattr(cls, "_l3d_rec", False):
-        return
-    orig = cls.setup_scene
-
-    def setup_scene(self, *a, **k):
         r = orig(self, *a, **k)
-        if getattr(self, "_l3d_sink", None) is not None:
-            self.scene = _SceneProxy(self.scene, self, self._l3d_sink)
+        sink, env = _REC["sink"], _REC["env"]
+        if sink is not None:
+            _REC["n"] += 1
+            if (_REC["n"] % STRIDE == 0 and len(sink) < MAX_FRAMES and env is not None
+                    and getattr(env, "cameras", None) is not None and getattr(env, "scene", None) is self):
+                try:
+                    from l3d.labels.debug import head_rgb_and_cam
+                    sink.append(head_rgb_and_cam(env)[0])
+                except Exception:
+                    pass
         return r
-    cls.setup_scene = setup_scene
-    cls._l3d_rec = True
+    sapien.Scene.step = step
+    sapien.Scene._l3d_rec = True
 
 
 def save_gif(frames, path, title, sub):
@@ -99,8 +84,8 @@ def main():
             try:
                 env = R.make_task_env(task)
                 sink = []
-                env._l3d_sink = sink
-                install_recorder(env, sink)
+                install_recorder()
+                _REC.update(env=env, sink=sink, n=0)
                 args = R.build_env_args(task, "L0", flags, camera=True)
                 row = R.run_episode(env, args, ex, task, "L0", R.SEED_BASE["L0"] + a.seed, "oracle", 0.0, "all",
                                     a.seed, a.wall_limit_s)

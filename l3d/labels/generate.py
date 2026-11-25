@@ -91,12 +91,21 @@ def run_episode(task: str, seed: int, level: str, depth: bool = True, want_insta
             pass
 
 
+def _json_default(o):
+    """numpy scalars/arrays in the sidecar (first sim run 2026-11-24 failed on int64)."""
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    raise TypeError(f"Object of type {type(o).__name__} is not JSON serializable")
+
+
 def save_episode(d, seed, side, arrs):
     os.makedirs(d, exist_ok=True)
     stem = os.path.join(d, ep_stem(seed))
     np.savez_compressed(stem + ".npz.tmp.npz", **arrs)
     with open(stem + ".json.tmp", "w") as f:
-        json.dump(side, f)
+        json.dump(side, f, default=_json_default)
     os.replace(stem + ".json.tmp", stem + ".json")
     os.replace(stem + ".npz.tmp.npz", stem + ".npz")  # npz last: its presence marks completion
 
