@@ -77,6 +77,15 @@ def _unit(v):
     return v / n if n > 1e-9 else v
 
 
+def press_tcp_goal(contact_w, target_w, tcp_at_contact_w=None) -> np.ndarray:
+    """press target_point = where the pressed surface ends up (contact + stroke displacement). The TCP goal is the
+    TCP pose at first contact moved by that displacement: tcp_at_contact + (target - contact). If the TCP-at-contact
+    is not known, it is the contact point itself (fingertip touching the surface)."""
+    c = np.asarray(contact_w, float)
+    t = c if tcp_at_contact_w is None else np.asarray(tcp_at_contact_w, float)
+    return t + (np.asarray(target_w, float) - c)
+
+
 def _rot_from_axes(a_w: np.ndarray, c_w: Optional[np.ndarray], close_idx: int, roll: float) -> np.ndarray:
     """Rotation matrix whose x axis = approach a_w and whose local axis `close_idx` (1=y, 2=z) is the
     closing axis. If c_w is None the closing axis is rotated by `roll` about a_w starting from an
@@ -110,8 +119,11 @@ class PlannerExecutor(Executor):
     needs_render = False
 
     def __init__(self, back: float = 0.07, lift: float = 0.08, retreat: float = 0.05, open_pos: float = 1.0,
-                 n_roll: int = 12, tcp_to_ee: float = 0.12):
+                 n_roll: int = 12, tcp_to_ee: float = 0.12, press_tcp_offset: float = 0.043):
         self.back, self.lift, self.retreat = back, lift, retreat
+        self.press_tcp_offset = press_tcp_offset  # TCP-to-contact distance along approach when the fingers touch
+        # 0.043 m measured from one press_stapler label (TCP 4.3 cm behind the contact at stroke end, 2026-11-25);
+        # 0 would drive the fingertips ~4 cm into the object. Refine as the median over generated press labels.
         self.open_pos, self.n_roll, self.tcp_to_ee = open_pos, n_roll, tcp_to_ee
         self._err = None
         self._finished = True
@@ -272,8 +284,10 @@ class PlannerExecutor(Executor):
                 return
             yield
         else:  # press: stroke to target_point if given, else to the contact centre
-            tgt = self.fr.pt(arm, ev.target_point) if (ev.mask.get("target_point") and ev.target_point is not None) \
-                else centre
+            # target_point = where the pressed surface ends up; TCP touches the surface `press_tcp_offset` m before
+            # the contact point along the approach, then follows the surface by (target - contact)
+            tgt = press_tcp_goal(centre, self.fr.pt(arm, ev.target_point), centre - self.press_tcp_offset * a_w) \
+                if (ev.mask.get("target_point") and ev.target_point is not None) else centre
             end = list(tgt - self.tcp_to_ee * a_w) + list(quat)
             if not self._do(ev, [self._act(ev, "move", target_pose=end, constraint_pose=[1, 1, 1, 0, 0, 0])],
                             f"press:{k}"):

@@ -183,12 +183,12 @@ def assemble(fr: Frame, rawc: RawCache, depth_noise: float = 0.0, win: int = 5) 
         d_w = lift.approach_dir_world(ev_ap, c2w, n_cam)
         ad = lift.to_base_dir(d_w, w2b)
         if ev["skill"] == "press":
-            target3 = (np.array(cps[0]) + 0.02 * np.array(ad)).tolist()  # stroke end: 2 cm past the surface (assumption)
+            target3 = (np.array(cps[0]) + prompts.PRESS_STROKE_M * np.array(ad)).tolist()  # contact + assumed stroke (2 cm): where the pressed surface ends up
         ce = ContactEvent(
             skill=ev["skill"], arm=ev["arm"], contact_points=cps, approach_dir=ad, target_point=target3,
             mask=dict(closing_axis=closing, approach_dir=True, target_point=target3 is not None, waypoints=False),
             meta=dict(source="vlm", task=m.get("task"), frame_id=fr.frame_id, object=ev["object"], part=ev["part"],
-                      target_text=ev["target"], approach_option=ev_ap,
+                      target_text=ev["target"], approach_option=ev_ap, press_stroke_m=(prompts.PRESS_STROKE_M if ev["skill"] == "press" else None),
                       pix={k: v for k, v in pix.items()}),
         ).validate()
         rec["events"].append(ce.to_dict())

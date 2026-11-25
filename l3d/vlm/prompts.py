@@ -14,6 +14,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from l3d.events import ARMS, SKILLS
 from l3d.vlm.lift import APPROACH_OPTIONS
 
+# press target_point = contact + PRESS_STROKE_M along the approach: where the contacted surface ends up
+# (same definition as the oracle: contact + stroke displacement; contracts/episode_format.md). Assumed stroke depth.
+PRESS_STROKE_M = 0.02
+
 SKILL_DOCS: Dict[str, str] = {
     "grasp": "close the parallel-jaw gripper on a part of an object and hold it (needs: object, part to hold, approach direction)",
     "place": "carry the held object and put it down at a target location (needs: object held, target description)",

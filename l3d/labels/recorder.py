@@ -15,6 +15,7 @@ import yaml
 
 from l3d import frames as F
 from l3d.events import ContactEvent
+from l3d.labels.oracle import press_target, tcp_contact_frame_heuristic
 
 ARMS = ("left", "right")
 API = ["grasp_actor", "place_actor", "move_to_pose", "move_by_displacement", "open_gripper", "close_gripper",
@@ -315,6 +316,7 @@ class Recorder:
             z = [self.frames[i]["tcp_w"][ai][2] for i in range(s, en)]
             d = s + int(np.argmin(z))
             tcp_end = self.frames[d]["tcp_w"][ai][:3]
+            tcp_w_all = np.array([self.frames[i]["tcp_w"][ai][:3] for i in range(len(self.frames))])
             cp = np.array(obj.get_contact_point(cfg["contact_id"])[:3])
             src = "annotated"
             pc = self.frames[d].get("press_contacts")
@@ -325,11 +327,27 @@ class Recorder:
             first_move = next((a for a in calls[0]["actions"] if a.action == "move"), None)
             appr = F.quat_to_mat(_pose_list(first_move.target_pose)[3:])[:, 0] if first_move is not None \
                 and np.linalg.norm(_pose_list(first_move.target_pose)[3:]) > 0.5 else np.array([0, 0, -1.0])
+            # first frame with a gripper-object contact near the pressed point (fallback: TCP-path heuristic)
+            fc = None
+            for i in range(s, d + 1):
+                pcs = self.frames[i].get("press_contacts")
+                if pcs is not None and len(pcs) and np.any(np.linalg.norm(pcs[:, :2] - cp[:2], axis=1) < 0.03):
+                    fc = i
+                    break
+            if fc is None:
+                fc = tcp_contact_frame_heuristic(tcp_w_all[:, :], s, d, appr)
+                fc_src = "tcp_heuristic"
+            else:
+                fc_src = "sim_contact"
+            # target = where the pressed surface ends up = contact + (tcp_end - tcp_at_first_contact)
+            tgt_w = press_target(cp, tcp_w_all[fc], tcp_end)
             mask = dict(closing_axis=False, approach_dir=True, target_point=True, waypoints=False)
             e = ContactEvent("press", arm, [list(map(float, self._b(cp)))], list(map(float, self._bd(appr))), mask,
-                             target_point=list(map(float, self._b(tcp_end))),
+                             target_point=list(map(float, self._b(tgt_w))),
                              meta=self._meta(object=obj.get_name(), contact_source=src,
-                                             annotated_contact_id=cfg["contact_id"], start=s, done=d, end=en))
+                                             annotated_contact_id=cfg["contact_id"], start=s, done=d, end=en,
+                                             press_target_def="surface_displaced", press_contact_frame=int(fc),
+                                             press_contact_src=fc_src))
             events.append(e.validate())
             info.append({"arm": arm, "skill": "press", "start": s, "done": d, "end": en, "object": obj.get_name()})
         order = np.argsort([i["start"] for i in info]) if info else []
