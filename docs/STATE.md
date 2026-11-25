@@ -87,6 +87,10 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Queue reality check (2026-11-25 12:00)
+- 5 GPU workers queued since 03:15–04:30, none started. A40-interactive 4-GPU worker went from 14 ahead (08:00) to 21 ahead (12:00); A40 preempt estimate slipped to 2026-11-26 ~14:30. Low fairshare lets newer jobs pass us.
+- Response: more work per allocation. Worker now packs shared-GPU sim units (gpus=0, render) on the least-loaded GPU; 34 pending sim units switched to gpus 0 / 6 cpus / 16 GB, so a 4-GPU, 64-CPU node runs ~10 at once instead of 4. Tested locally (6 units, 2 fake GPUs, 8 cpus: 4 concurrent, 3/3 per GPU, clean exit). GPU memory per sim process on a real node is UNVERIFIED.
+
 ## First P vs expert (A40 job 24484160, 2026-11-25 04:02, 22 min, ~0.4 SU)
 - Label smoke + check PASS on place_empty_cup (0.2/0.5 mm) and click_bell (0.7 mm). 4 of 10 train tasks now checked in sim.
 - **P vs E (L0, eval seeds 0:5): click_bell P 2/2 = E 2/2; place_empty_cup P 0/4 vs E 3/4 (4 valid).** GIF shows P's fully-open gripper knocking the cup over. Fix: P opens only to the spec's finger-contact gap + 4 cm (gripper value from a gap fit on 1052 recorded frames: gap ≈ 0.0863·g + 0.0041 m); fully open without a closing axis. Unit check/P_pregrasp/place_empty_cup queued to verify.
