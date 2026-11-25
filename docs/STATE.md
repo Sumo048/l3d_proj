@@ -70,6 +70,15 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 | D VLM | **Colour bug found 2026-11-24 20:20:** probe_frames.py decoded RoboTwin JPEGs and flipped channels, so job 3674017 saw red/blue-swapped images (blue cup rendered orange). Fixed, cached frames corrected, stale plans moved to cache/vlm_plans/stale_colour_swap_20261124/. **Rerun job 3674246 (11 min) on corrected images: 20/20 plans grasp→place (12 left, 8 right); 3/3 inspected overlays have centre and target on the right object; finger points still often bunched.** Superseded first run: (job 3674017, 8 min, GH200): Qwen3.6-27B-FP8 reasoner ready 191 s, 20 frames in 199 s, all plans grasp→place with a plausible arm; Embodied-R1.5 pointer ready 165 s, 0.24 s/query. Orchestrator inspected 6/20 overlays: cup-centre and coaster-target points on the right object 6/6; the two finger points bunch within ~20–30 px and don't span the cup, so the closing axis from the pointer is unreliable (expect E2 specs to have good centre/target and a poor closing axis) | probe = 20 place_empty_cup frames from pre-collected data, synthetic depth: 2D pointing only; lifting untested on real sim depth; overlays in $L3D_DATA/debug/vlm/ |
 | E manifest/report | DONE: local + cross-node drain PASS (flock works on /work Lustre), 10 tests | cpu-interactive allows only 1 job/user at a time; report CSV names are a guess pending aggregate.py |
 
+## First simulator run (A100 job 24492760, 2026-11-24 22:40, 16.5 min, ~0.6 SU)
+- **SAPIEN renders on A100** (render check OK; RoboTwin env set up, frame tests ran) → A100 queues can run simulation too.
+- test_frames: 4 numpy tests pass; **sim FK test failed: EE rotation off by exactly 180°, positions matched.** Cause: ee_pose_fk started from the EE joint's child link pose; RoboTwin uses the joint's global pose = child link pose · pose_in_child. Fixed in l3d/frames.py; only tests used ee_pose_fk (labels use RoboTwin's sim EE pose). fingertips_fk (used by the recorder) untested because pytest -x stopped first.
+- Label smoke on place_container_plate and press_stapler: **sidecar JSON failed on numpy int64** → fixed (_json_default); checker globbed `*.npz.tmp.npz` leftovers → fixed; stale tmp files deleted.
+- Oracle get_plan failed for the same JSON reason → covered by the same fix.
+- Rollout GIF recorder: per-instance scene proxy broke RoboTwin ("'Scene' object has no attribute 'scene'") → replaced by a class-level wrap of sapien.Scene.step.
+- Frame tests took 11 min (mostly env/cuRobo setup).
+- Rerun with fixes: A100 job 24504732 (other project's lane 24504574 saved + cancelled to free the slot, per user priority rule).
+
 ## First measurements
 - Policy training on 1 GH200 (DeltaAI), lgeom, batch 256, workers=0, mock data: ~16 steps/s at 300 steps → 100k steps ≈ 1.7 h per run (real data loading may be slower).
 
@@ -83,6 +92,7 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 | date | job | partition | SU / CPU-h | purpose |
 |---|---|---|---|---|
 | 2026-11-24 | DeltaAI 3673688, 3673759, 3674017, 3674246 | ghx4-interactive, 1 GPU | ~1.2 SU (3m + 13m + 8m + 11m at ~2 SU/GPU-h) | VLM env bring-up + sanity (+ rerun after colour fix) + training throughput |
+| 2026-11-24 | Delta 24492760 | gpuA100x4-interactive, 1 GPU | ~0.55 SU (16.5 min at ~2 SU/GPU-h) | first sim run |
 | 2026-11-24 | Delta 24455592 etc. (Track E drain test), 24455666 (Track A build) | cpu-interactive / cpu | <2 CPU-h | manifest cross-node test, env build |
 
 ## Deviations from the brief
