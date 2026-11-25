@@ -67,8 +67,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 | A env+labels | env PASS (py3.10, sapien 3.0.0b1, cuRobo 0.7.8, assets 14 GB); notes, split (brief's 10/4 stands), frames, Route A pipeline written; numpy frame tests 4/4; sim tests, label smoke and label check NOT RUN (no GPU); 0 SU | rendering needs GPU+Vulkan; cuRobo needs CUDA to import; no depth in pre-collected data → Route A; L1 unavailable for place_empty_cup and beat_block_hammer (fixed object id); click_bell has 2 bells |
 | B policy | DONE, aligned to the real label format and verified by the orchestrator: 13/13 tests; per-arm [current,next] event tokens + per-arm done head (done = completes within 8 frames); convert via l3d.obs.episode_obs + shared sample_pcd (bit-identical train/runtime obs test); lgeom overfit action MSE 0.0172 @3000 steps; 24.3M/22.2M params | trains only on success==true and instance_level L0 (clean labels only, so L1 and L2 stay held out); wrist cloud = last arm with events (right wins in dual-arm); no real labels converted yet |
 | C eval | offline parts PASS (13 tests); sim parts UNVERIFIED, blocked on A's env + frames.py; 0 SU | executors.py guesses frames API names; needs obs builder; CPU-only rollouts very likely impossible (cuRobo needs CUDA, cameras need Vulkan) |
-| D VLM | code + weights ready; 9 tests; GPU sanity NOT RUN (job 24463034 queued on preempt) | reasoner Qwen/Qwen3.6-27B-FP8 (fallback cyankiwi AWQ-INT4); pointer IffYuan/Embodied-R1.5 (first choice; loaded, others not tried); vLLM 0.32, torch cu130 (CUDA 13 driver support unverified); lift.py now routed through l3d.frames (orchestrator); probe frames lack depth, so they test 2D pointing only |
+| D VLM | **Sign of life PASS on DeltaAI** (job 3674017, 8 min, GH200): Qwen3.6-27B-FP8 reasoner ready 191 s, 20 frames in 199 s, all plans grasp→place with a plausible arm; Embodied-R1.5 pointer ready 165 s, 0.24 s/query. Orchestrator inspected 6/20 overlays: cup-centre and coaster-target points on the right object 6/6; the two finger points bunch within ~20–30 px and don't span the cup, so the closing axis from the pointer is unreliable (expect E2 specs to have good centre/target and a poor closing axis) | probe = 20 place_empty_cup frames from pre-collected data, synthetic depth: 2D pointing only; lifting untested on real sim depth; overlays in $L3D_DATA/debug/vlm/ |
 | E manifest/report | DONE: local + cross-node drain PASS (flock works on /work Lustre), 10 tests | cpu-interactive allows only 1 job/user at a time; report CSV names are a guess pending aggregate.py |
+
+## First measurements
+- Policy training on 1 GH200 (DeltaAI), lgeom, batch 256, workers=0, mock data: ~16 steps/s at 300 steps → 100k steps ≈ 1.7 h per run (real data loading may be slower).
 
 ## Gates
 - G1: not reached. G2: not reached.
@@ -76,6 +79,8 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 ## Spend log
 | date | job | partition | SU / CPU-h | purpose |
 |---|---|---|---|---|
+| 2026-11-24 | DeltaAI 3673688, 3673759, 3674017 | ghx4-interactive, 1 GPU | ~0.8 SU (3m + 13m + 8m at ~2 SU/GPU-h) | VLM env bring-up + sanity + training throughput |
+| 2026-11-24 | Delta 24455592 etc. (Track E drain test), 24455666 (Track A build) | cpu-interactive / cpu | <2 CPU-h | manifest cross-node test, env build |
 
 ## Deviations from the brief
 - A6000 → A40 (none on Delta).
