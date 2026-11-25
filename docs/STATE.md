@@ -79,6 +79,14 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - Frame tests took 11 min (mostly env/cuRobo setup).
 - Rerun with fixes: A100 job 24504732 (other project's lane 24504574 saved + cancelled to free the slot, per user priority rule).
 
+## Rerun with fixes (A100 job 24504732, 2026-11-25 02:52, 18 min) — GATE OPENED
+- EE FK test passes (180° fix verified). **test_fingertips_fk_vs_sim_links fails** (assert detail truncated; trackA_gpu_test.sh now prints full tracebacks). fingertips_fk feeds only the informational `fingertips` array and the contact fallback (0 fallbacks so far); the policy doesn't use fingertips → not blocking.
+- Label smoke + check PASS: place_container_plate (1/1; contact-to-surface median 0.0 mm, n=2), press_stapler (1/1; 0.7 mm). Arm correct. Debug renders inspected: grasp points straddle the bowl rim, place target at plate centre, press point on stapler top with downward approach.
+- **Press target semantics mismatch:** oracle press target_point = TCP at stroke end, 4.3 cm ABOVE the contact (z 0.813 vs 0.770). Track D's VLM press target = contact + 2 cm along approach (below). Must reconcile before E2. Recompute offline from saved tcp_pose: target := contact + (tcp_end − tcp_at_contact). P currently treats target as the TCP goal.
+- E and P succeed on seed 0 of both tasks; ~45–75 s per episode on A100. Rollout GIFs in $L3D_DATA/results/gifs/.
+- **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
+- New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
+
 ## First measurements
 - Policy training on 1 GH200 (DeltaAI), lgeom, batch 256, workers=0, mock data: ~16 steps/s at 300 steps → 100k steps ≈ 1.7 h per run (real data loading may be slower).
 
@@ -92,6 +100,7 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 | date | job | partition | SU / CPU-h | purpose |
 |---|---|---|---|---|
 | 2026-11-24 | DeltaAI 3673688, 3673759, 3674017, 3674246 | ghx4-interactive, 1 GPU | ~1.2 SU (3m + 13m + 8m + 11m at ~2 SU/GPU-h) | VLM env bring-up + sanity (+ rerun after colour fix) + training throughput |
+| 2026-11-25 | Delta 24504732 | gpuA100x4-interactive, 1 GPU | ~0.6 SU | sim rerun with fixes |
 | 2026-11-24 | Delta 24492760 | gpuA100x4-interactive, 1 GPU | ~0.55 SU (16.5 min at ~2 SU/GPU-h) | first sim run |
 | 2026-11-24 | Delta 24455592 etc. (Track E drain test), 24455666 (Track A build) | cpu-interactive / cpu | <2 CPU-h | manifest cross-node test, env build |
 

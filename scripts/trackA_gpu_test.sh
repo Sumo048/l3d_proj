@@ -7,7 +7,7 @@ PY=$L3D_DATA/envs/robotwin/bin/python
 LOG=$L3D_DATA/logs/trackA
 nvidia-smi -L
 export L3D_SIM=1
-echo "== sim frame tests"; $PY -m pytest tests/test_frames.py -x -q -s 2>&1 | tail -30
+echo "== sim frame tests"; $PY -m pytest tests/test_frames.py -q -s --tb=short -p no:warnings 2>&1 | grep -v -i warn | tail -60
 for t in ${TASKS:-place_empty_cup click_bell}; do
   echo "== smoke $t"
   $PY -m l3d.labels.generate --task $t --smoke --out $L3D_DATA/data/labels_smoke --debug-dir $PWD/debug/labels 2>&1 | tail -15
