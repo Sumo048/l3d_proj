@@ -87,6 +87,13 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Pipeline wiring (2026-11-25 ~04:30)
+- Manifest: 30 label units + 3 demo first-frame units (ready, x86 GPU) → convert/L0 (x86 CPU, deps = all label units) → train/lblind/s0, train/lgeom/s0 (aarch64 GPU, DeltaAI, 100 min windows, resume).
+- Submit when labels finish: CPU worker `sbatch slurm/worker_cpu.sbatch`; DeltaAI worker `ssh -o BatchMode=yes gh-login.delta.ncsa.illinois.edu 'cd $L3D_DATA/code_mirror && sbatch --gpus-per-node=2 slurm/deltaai/worker.sbatch'` (sync_mirror.sh first).
+- **Leakage found and blocked:** oracle.get_plan caches expert runs on EVAL seeds (100000+) into data/labels/, the training-label folder. convert.eligible now requires seed < 100000, and list_cache skips eval seeds; test added. Two eval-seed files already in data/train_cache are now ignored by the loader.
+- Press target: now the displaced surface point (contact + tcp_end − tcp_at_first_contact) for oracle, P (TCP goal uses measured 0.043 m TCP–fingertip offset; refine from press labels) and VLM (2 cm stroke).
+- End-to-end demo: scripts/demo_pipeline.py + scripts/demo_gpu.sh + slurm/deltaai/vlm_plan.sbatch; sim parts untested.
+
 ## First measurements
 - Policy training on 1 GH200 (DeltaAI), lgeom, batch 256, workers=0, mock data: ~16 steps/s at 300 steps → 100k steps ≈ 1.7 h per run (real data loading may be slower).
 
