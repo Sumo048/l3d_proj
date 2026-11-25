@@ -27,3 +27,5 @@ Rules
 - Units are idempotent: the command itself must skip work already done (done-marker `$L3D_DATA/markers/<id>.done`, per-episode append logs, checkpoint resume). The worker writes the marker on exit 0.
 - `res.render=true` means the unit needs a Vulkan-capable GPU (A40); such units are only claimed on GPU workers.
 - Workers pack units by gpus/cpus/mem until the allocation is full, keep claiming until (walltime − est_min − 5 min) < now, and exit immediately if nothing is ready.
+- (Added 2026-11-25, additive) **Shared-GPU units:** `res.gpus = 0` with `res.render = true` means "needs a GPU but not exclusively". GPU workers place such a unit on their least-loaded GPU (`CUDA_VISIBLE_DEVICES` = that one id); CPU and memory limits decide how many run at once. Used for simulator units (labels, first frames, rollouts), which are mostly CPU-bound.
+- (Added 2026-11-24, additive) `res.arch`: `x86_64` (default) | `aarch64` | `any`; workers claim only matching units.

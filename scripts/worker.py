@@ -53,6 +53,9 @@ def main():
 
     running = {}  # id -> dict(proc, res, gpus, logf)
     free_gpu = list(gpu_ids)
+    # shared-GPU units (res.gpus == 0 and res.render): several per GPU, placed on the least-loaded GPU; CPU and memory
+    # limit how many run. Sim units are mostly CPU (added 2026-11-25 to get 2-3x more label episodes per allocation).
+    shared_load = {g: 0 for g in gpu_ids}
     used = {"cpus": 0, "mem": 0.0}
     stop = {"flag": False}
 
@@ -79,6 +82,8 @@ def main():
             M.finish(uid, owner, rc)
             print("[worker] %s rc=%d" % (uid, rc), flush=True)
             free_gpu.extend(r["gpus"]); used["cpus"] -= r["res"]["cpus"]; used["mem"] -= r["res"]["mem_gb"]
+            if r.get("shared") is not None:
+                shared_load[r["shared"]] -= 1
             del running[uid]
         # heartbeat
         if running and time.time() - last_hb >= HB_SEC:
@@ -90,6 +95,11 @@ def main():
         for u in got:
             r = u["res"]
             gids = [free_gpu.pop(0) for _ in range(r["gpus"])]
+            shared = None
+            if r["gpus"] == 0 and r.get("render") and shared_load:
+                shared = min(shared_load, key=lambda g: shared_load[g])
+                shared_load[shared] += 1
+                gids = [shared]
             env = dict(os.environ, L3D_DATA=data, L3D_REPO=repo, L3D_UNIT_ID=u["id"],
                        CUDA_VISIBLE_DEVICES=",".join(gids))
             lp = os.path.join(data, u["log"])
@@ -98,7 +108,8 @@ def main():
             lf.write("\n=== %s attempt %d on %s at %s gpus=%s ===\n" % (u["id"], u["attempts"] + 1, owner, time.ctime(), gids)); lf.flush()
             p = subprocess.Popen(["bash", "-lc", u["cmd"]], cwd=repo, env=env, stdout=lf, stderr=subprocess.STDOUT,
                                  start_new_session=True)
-            running[u["id"]] = {"proc": p, "res": r, "gpus": gids, "logf": lf}
+            running[u["id"]] = {"proc": p, "res": r, "gpus": [] if shared is not None else gids, "logf": lf,
+                                "shared": shared}
             used["cpus"] += r["cpus"]; used["mem"] += r["mem_gb"]
             print("[worker] start %s pid=%d gpus=%s" % (u["id"], p.pid, gids), flush=True)
         if not running and not got:
