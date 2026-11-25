@@ -241,6 +241,19 @@ class PlannerExecutor(Executor):
         elif ev.skill in ("place", "move"):
             yield from self._place_or_move(ev, k, part)
 
+    # finger gap (m) ~= GAP_K * gripper_value + GAP_B, fitted on 1052 recorded frames (labels_smoke, 2026-11-25;
+    # fingertips FK verified against sim links). Fully open ~= 9 cm.
+    GAP_K, GAP_B, PREGRASP_MARGIN = 0.0863, 0.0041, 0.04
+
+    def _pregrasp_open(self, ev) -> float:
+        """Open only as wide as the spec's two finger contacts plus a margin; fully open without a closing axis.
+        Fully open fingers knocked the cup over in place_empty_cup (A40 job 24484160: P 0/4 vs expert 3/4);
+        the expert pre-closes to 0.6 there. Derived from the spec, not from the task name."""
+        if not (ev.mask.get("closing_axis") and len(ev.contact_points) == 2):
+            return self.open_pos
+        gap = float(np.linalg.norm(np.subtract(ev.contact_points[0], ev.contact_points[1])))
+        return float(np.clip((gap + self.PREGRASP_MARGIN - self.GAP_B) / self.GAP_K, 0.3, self.open_pos))
+
     def _grasp_or_press(self, ev, k, part):
         arm = ev.arm
         centre, a_w, c_w = self._contact_geometry(ev)
@@ -254,7 +267,7 @@ class PlannerExecutor(Executor):
         pre = list(pre_pos) + list(quat)
         if part in ("all", "free"):
             if ev.skill == "grasp":
-                if not self._do(ev, [self._act(ev, "open", target_gripper_pos=self.open_pos)], "open"):
+                if not self._do(ev, [self._act(ev, "open", target_gripper_pos=self._pregrasp_open(ev))], "open"):
                     return
                 yield
             else:  # press: fingers closed (a poking finger pair), as the expert does

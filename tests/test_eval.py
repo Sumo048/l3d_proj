@@ -244,3 +244,16 @@ if __name__ == "__main__":
     for fn in fns:
         fn()
         print("PASS", fn.__name__)
+
+
+def test_pregrasp_open_from_spec():
+    from l3d.eval.executors import PlannerExecutor
+    from l3d.events import ContactEvent
+    P = PlannerExecutor()
+    m2 = dict(closing_axis=True, approach_dir=True, target_point=False, waypoints=False)
+    m1 = dict(closing_axis=False, approach_dir=True, target_point=False, waypoints=False)
+    cup = ContactEvent("grasp", "left", [[0, 0, 0], [0, 0.012, 0]], [0, 0, -1.0], m2).validate()
+    wide = ContactEvent("grasp", "left", [[0, 0, 0], [0, 0.2, 0]], [0, 0, -1.0], m2).validate()
+    centre = ContactEvent("grasp", "left", [[0, 0, 0]], [0, 0, -1.0], m1).validate()
+    assert 0.5 < P._pregrasp_open(cup) < 0.65          # expert uses 0.6 on the cup wall
+    assert P._pregrasp_open(wide) == 1.0 and P._pregrasp_open(centre) == 1.0
