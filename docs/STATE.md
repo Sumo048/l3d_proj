@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## H200 worker (user-approved 2026-11-25 17:30, ~24 SU)
+- 24542814 l3d_worker_gpu_h200i: gpuH200x8-interactive, 4 GPU, 48 cpus, 160g, 1 h; est. start 21:28 (A100 preempt est. 11-26 12:35, A40 preempt 14:40).
+- H200 billing weights: CPU=500, Mem=24G, GPU=6000 → kept ≤12 cpus/GPU so CPU billing ≤ GPU billing. Check actual `sacct -o AllocTRES` billing after the run.
+- Sim units trimmed to 4 cpus / 12 GB (3 per GPU, ~12 concurrent). H200 rendering UNVERIFIED (A100 works).
+
 ## Queue reality check (2026-11-25 12:00)
 - 5 GPU workers queued since 03:15–04:30, none started. A40-interactive 4-GPU worker went from 14 ahead (08:00) to 21 ahead (12:00); A40 preempt estimate slipped to 2026-11-26 ~14:30. Low fairshare lets newer jobs pass us.
 - Response: more work per allocation. Worker now packs shared-GPU sim units (gpus=0, render) on the least-loaded GPU; 34 pending sim units switched to gpus 0 / 6 cpus / 16 GB, so a 4-GPU, 64-CPU node runs ~10 at once instead of 4. Tested locally (6 units, 2 fake GPUs, 8 cpus: 4 concurrent, 3/3 per GPU, clean exit). GPU memory per sim process on a real node is UNVERIFIED.
