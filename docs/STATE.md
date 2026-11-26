@@ -87,6 +87,13 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## First end-to-end pipeline GIF (A100 interactive worker 24513899, 2026-11-26 15:20)
+- pipeline_place_empty_cup_H_vlm_s0.gif: all panels render (first frame → reasoner plan → pointer pixels → lifted 3D events re-projected → H rollout with phase labels: planner free-space, then learned skill near contact). Outcome FAILURE.
+- Cause: in eval seed 100000 the cup is outside the head camera's view (oracle cup projects to u = 336 px in a 320 px image; coaster projection matches the image, so the geometry is right). The pointer marked the image edge; the lift hit the table (z = 0.740). On training seeds the cup is visible in 98% of episodes, so this is a rare scene.
+- place_container_plate seed 0: container IS in view (u = 297) → its 27 cm contact error is a genuine VLM error (wrong arm, point off the container).
+- **E2 attribution gets a third category: target not visible in the first frame** (computed from oracle object poses projected through the first-frame camera), separate from specification failure and execution failure.
+- To make room for the demo in this worker: moved the demo unit to the front of the manifest; killed label units pick_diverse_bottles s2 (re-claimed, demo needed 8 cpus) and beat_block_hammer s1 (demo then claimed). Each used 1 of 2 attempts; saved episodes are kept.
+
 ## Preview model done + first VLM-vs-oracle numbers (2026-11-26 12:30)
 - Preview L-geom early-stopped at 55k steps (~22 min), best val 0.0059, final train 0.0028. DeltaAI worker 3682716 then ran vlm/demo_plans/L0; 29 min total, exited cleanly.
 - VLM demo plans: 6/6 frames ok (grasp→place on place tasks, press on stapler).
