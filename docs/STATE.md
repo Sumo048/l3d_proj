@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Preview model done + first VLM-vs-oracle numbers (2026-11-26 12:30)
+- Preview L-geom early-stopped at 55k steps (~22 min), best val 0.0059, final train 0.0028. DeltaAI worker 3682716 then ran vlm/demo_plans/L0; 29 min total, exited cleanly.
+- VLM demo plans: 6/6 frames ok (grasp→place on place tasks, press on stapler).
+- **VLM vs oracle (screening, 5 frames with cached oracle on the same seed):** target points 0.8–2.2 cm on place tasks (7.5 cm on press); contact points 3.3–27 cm; arm choice differs from the expert in 3/5 events. Several VLM grasp points lie at z = 0.740 = table height → lift likely reading table depth beside the object (median window). Candidate E2 finding; brief specifies median depth, kept as is for now.
+
 ## Preview training + demo chain (2026-11-26 ~12:00)
 - Converted 308 train-seed episodes (7 tasks; 4 complete: place_empty_cup 56, place_container_plate 60, place_object_stand 60, place_shoe 60; partial: pick_diverse_bottles 53, move_can_pot 20) in 3.5 min on the login node.
 - **Preview L-geom (train/lgeom/preview4, DeltaAI job 3682716, 1 GH200):** real data trains at **42 steps/s** at batch 256 (mock was 16). 42,379 train samples, 31 val episodes. Val loss 0.061 @1k → 0.0087 @15k, train ≈ 0.007. Not an E1 model (ckpt/lgeom_preview4).
