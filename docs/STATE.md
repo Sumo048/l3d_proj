@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Labels done (except one task) → final training started (2026-11-26 16:30)
+- A100 interactive worker 24513899 (15:16–16:16) finished labels for pick_diverse_bottles, move_can_pot, place_bread_basket, click_bell, press_stapler and beat_block_hammer s0. Totals in train_cache: 9 tasks with 56–60 episodes, **beat_block_hammer 20** (s1, s2 pending; one attempt used each when killed to make room for the demo).
+- **Deviation (decision 2026-11-26):** train the final models now with beat_block_hammer at 20 episodes instead of waiting another Delta queue wait for its last 40; the two hammer units stay queued but will not feed these models (train once, no reruns). convert/L0 run on the login node (555 episodes total) and marked done; its deps on the two hammer units dropped.
+- DeltaAI worker 3683641 (2 GH200) submitted for train/lblind/s0 and train/lgeom/s0 (~40 min each at 42 steps/s).
+- Delta A100 interactive worker 24626542 submitted (other project's 24626529 saved + cancelled) for demo/pipeline/preview4_oracle and the two hammer units.
+
 ## Full pipeline demo, VLM plans: 0/4 (2026-11-26 15:20–15:40, preview L-geom, executor H)
 - place_empty_cup s0: cup off-camera → lift on table. s1: VLM chose right arm for a cup on the left → plan_fail:no_feasible_orientation. place_container_plate s0: VLM grasp point on the plate centre, not the container; skill closed on the plate as told. s1: ran to the end, no success (not yet inspected).
 - All four failures trace to the VLM specification. Queued demo/pipeline/preview4_oracle (same seeds, oracle events) at the front of the manifest to separate specification from execution.
@@ -164,4 +170,5 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - A6000 → A40 (none on Delta).
 - Manifest path moved out of repo (A2).
 - DP head written from scratch (same ConditionalUnet1D+FiLM design) instead of copying RoboTwin's XPolicyLab DP code.
+- beat_block_hammer trained with 20 episodes (brief: 50–100 per task); other 9 tasks 56–60.
 - Policy size 22.1M params (brief: about 10–20M); accepted, test bound 25M.
