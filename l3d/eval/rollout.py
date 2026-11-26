@@ -248,7 +248,9 @@ def main(argv=None):
     ap.add_argument("--plan_source", default="oracle", choices=["oracle", "vlm"])
     ap.add_argument("--out", required=True)
     ap.add_argument("--wall_limit_s", type=int, default=900)
-    ap.add_argument("--cameras", action="store_true", help="keep head/wrist cameras even for P/E")
+    ap.add_argument("--cameras", action="store_true", help="(default now) keep cameras on for every executor")
+    ap.add_argument("--no-cameras", action="store_true",
+                    help="testing only: cameras off. Broke place_empty_cup success for P (0/4 vs 4/4 on, 2026-11-26)")
     ap.add_argument("--smoke", action="store_true", help="1 task, 1 seed, output to <out>.smoke")
     a = ap.parse_args(argv)
 
@@ -261,7 +263,7 @@ def main(argv=None):
     rev = git_rev()
     ex = build_executor(a.executor, a.ckpt, a.device)
     flags = dict(getattr(ex, "obs_flags", {}))
-    camera = bool(ex.needs_render) or a.cameras
+    camera = bool(ex.needs_render) or not a.no_cameras  # cameras on for all executors (same sim config everywhere)
     base = SEED_BASE[a.level]
     n_new = 0
     for task in tasks:
