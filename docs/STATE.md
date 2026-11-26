@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## A40 interactive worker 24516197 (2026-11-26 10:35–11:35, ~4 SU) — first label generation
+- Shared-GPU packing works: 16 sim units at once on 4 A40s (4 cpus each); no OOM or crash so far.
+- Labels complete for place_empty_cup, place_shoe, place_container_plate, place_object_stand (3 shards × 20 each; 19 in one shard because the shard count included oracle eval-seed episodes → fixed in generate.py). Typical tries per 20 saved: 19–40 (unstable scenes, expert failures).
+- **P on place_empty_cup:** pre-grasp fix check with cameras OFF still 0/4, but every planned step succeeded (L3D_P_DEBUG). With cameras ON (`--cameras`): **4/4 valid seeds succeed**; the cameras-on GIF on seed 0 also succeeds. Cause of the cameras-off failure inside RoboTwin is UNEXPLAINED; episode time is ~2 s either way. **Rule: all evaluation runs keep cameras on** (rollout default changed; `--no-cameras` only for testing). The earlier cameras-off result (P 0/4, E 3/4) is superseded.
+
 ## Queue at 2026-11-26 01:00
 - No worker has started (6 queued). A100 interactive worker 24513899: 7 ahead (best chance). H200 24542814: 31 ahead (its 21:28 estimate did not hold). A40 interactive 24516197: 18 ahead. A new 4-GPU A100 preempt job is now estimated 2026-11-30 14:22.
 
