@@ -87,6 +87,9 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Queue at 2026-11-26 01:00
+- No worker has started (6 queued). A100 interactive worker 24513899: 7 ahead (best chance). H200 24542814: 31 ahead (its 21:28 estimate did not hold). A40 interactive 24516197: 18 ahead. A new 4-GPU A100 preempt job is now estimated 2026-11-30 14:22.
+
 ## H200 worker (user-approved 2026-11-25 17:30, ~24 SU)
 - 24542814 l3d_worker_gpu_h200i: gpuH200x8-interactive, 4 GPU, 48 cpus, 160g, 1 h; est. start 21:28 (A100 preempt est. 11-26 12:35, A40 preempt 14:40).
 - H200 billing weights: CPU=500, Mem=24G, GPU=6000 → kept ≤12 cpus/GPU so CPU billing ≤ GPU billing. Check actual `sacct -o AllocTRES` billing after the run.
