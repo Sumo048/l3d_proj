@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Preview training + demo chain (2026-11-26 ~12:00)
+- Converted 308 train-seed episodes (7 tasks; 4 complete: place_empty_cup 56, place_container_plate 60, place_object_stand 60, place_shoe 60; partial: pick_diverse_bottles 53, move_can_pot 20) in 3.5 min on the login node.
+- **Preview L-geom (train/lgeom/preview4, DeltaAI job 3682716, 1 GH200):** real data trains at **42 steps/s** at batch 256 (mock was 16). 42,379 train samples, 31 val episodes. Val loss 0.061 @1k → 0.0087 @15k, train ≈ 0.007. Not an E1 model (ckpt/lgeom_preview4).
+- Queued: vlm/demo_plans/L0 (aarch64, runs in the same DeltaAI worker after training) → demo/pipeline/preview4 (x86 shared-GPU; H executor with the preview ckpt on VLM plans; place_empty_cup + place_container_plate, seeds 0–1).
+- Simulator first frames for the demo exist (place_container_plate s0–1, place_empty_cup s0–1, press_stapler s0); colours checked.
+
 ## A40 interactive worker 24516197 (2026-11-26 10:35–11:35, ~4 SU) — first label generation
 - Shared-GPU packing works: 16 sim units at once on 4 A40s (4 cpus each); no OOM or crash so far.
 - Labels complete for place_empty_cup, place_shoe, place_container_plate, place_object_stand (3 shards × 20 each; 19 in one shard because the shard count included oracle eval-seed episodes → fixed in generate.py). Typical tries per 20 saved: 19–40 (unstable scenes, expert failures).
