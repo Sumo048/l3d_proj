@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Full pipeline demo, VLM plans: 0/4 (2026-11-26 15:20–15:40, preview L-geom, executor H)
+- place_empty_cup s0: cup off-camera → lift on table. s1: VLM chose right arm for a cup on the left → plan_fail:no_feasible_orientation. place_container_plate s0: VLM grasp point on the plate centre, not the container; skill closed on the plate as told. s1: ran to the end, no success (not yet inspected).
+- All four failures trace to the VLM specification. Queued demo/pipeline/preview4_oracle (same seeds, oracle events) at the front of the manifest to separate specification from execution.
+- Compressed GIFs (1–2.3 MB) published on the status page, Robot demos tab.
+
 ## First end-to-end pipeline GIF (A100 interactive worker 24513899, 2026-11-26 15:20)
 - pipeline_place_empty_cup_H_vlm_s0.gif: all panels render (first frame → reasoner plan → pointer pixels → lifted 3D events re-projected → H rollout with phase labels: planner free-space, then learned skill near contact). Outcome FAILURE.
 - Cause: in eval seed 100000 the cup is outside the head camera's view (oracle cup projects to u = 336 px in a 320 px image; coaster projection matches the image, so the geometry is right). The pointer marked the image edge; the lift hit the table (z = 0.740). On training seeds the cup is visible in 98% of episodes, so this is a rare scene.
