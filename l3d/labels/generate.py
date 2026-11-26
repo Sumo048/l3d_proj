@@ -137,7 +137,8 @@ def main(argv=None):
                     failed.add(int(line.split()[0]))
     done = {int(f[3:10]) for f in os.listdir(d) if f.startswith("ep_") and f.endswith(".npz")}
     max_tries = a.max_tries or 6 * a.episodes + 20
-    have = sum(1 for s in done if s % n == k)
+    # count training seeds only: the oracle caches eval-seed episodes (>= 100000) in the same folder (2026-11-26)
+    have = sum(1 for s in done if s % n == k and s < 100000)
     seed, tries = a.start_seed, 0
     t0 = time.time()
     while have < a.episodes and tries < max_tries:
