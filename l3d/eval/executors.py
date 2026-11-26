@@ -18,6 +18,8 @@ from __future__ import annotations
 import math
 from typing import Iterator, List, Optional, Tuple
 
+import os
+
 import numpy as np
 
 from l3d.events import ContactEvent
@@ -131,6 +133,9 @@ class PlannerExecutor(Executor):
     # ---- interface ----
     def reset(self, env, plan):
         self.env, self.plan = env, plan
+        if os.environ.get("L3D_P_DEBUG"):
+            print(f"[P] reset: {len(plan)} events: " + "; ".join(
+                f"{e.skill}/{e.arm} n_cp={len(e.contact_points)} mask={e.mask}" for e in plan), flush=True)
         self.fr = FrameAdapter(env)
         self._err = None
         self._finished = False
@@ -168,6 +173,8 @@ class PlannerExecutor(Executor):
 
     def _do(self, ev, actions, label) -> bool:
         ok = self.env.move((self._arm(ev), actions))
+        if os.environ.get("L3D_P_DEBUG"):
+            print(f"[P] {label} {ev.skill}/{ev.arm} ok={ok} plan_success={self.env.plan_success}", flush=True)
         if not ok or not self.env.plan_success:
             self._err = f"plan_fail:{label}"
             return False
