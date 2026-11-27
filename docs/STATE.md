@@ -87,6 +87,10 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Final models trained; E1 L0 queued (2026-11-27 ~01:00)
+- DeltaAI worker 3683641 (2 GH200, 16.7 min, ~1.1 SU): train/lblind/s0 early stop 31k steps, best val 0.0102 (train action MSE 0.0025); train/lgeom/s0 early stop 31k, best val 0.0087 (0.0016). Checkpoints: $L3D_DATA/ckpt/{lblind_s0,lgeom_s0}/best.pt.
+- Queued 50 units eval/e1/L0/<ex>/<task> (E, P, L-blind, L-geom, H × 10 train tasks; 20 seeds, click_bell 50; oracle; out results/eval/e1_L0/). Oracle-plan demo switched to the final L-geom.
+
 ## Team board and repo (2026-11-27)
 - Team board (artifact, shared store): https://claude.ai/artifact/YEonnguPBwkHXfXiSSW4PP. 6 chunks × 3 experiments; claims in `chunks/*`, per-experiment names in `assignees/*`, results in `results/*`, links in `meta/links`. SUMO holds A1, C1, E1, E3.
 - GitHub: git@github.com:Sumo048/l3d_proj.git; this worktree's branch is pushed as `dev` (never to main).
