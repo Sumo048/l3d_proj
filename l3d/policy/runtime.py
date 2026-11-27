@@ -6,6 +6,8 @@ The plan is split into per-arm queues; each arm is conditioned on [current, next
 and its pointer advances when that arm's done probability exceeds the threshold (takes effect on the next call)."""
 from __future__ import annotations
 from typing import List, Optional
+import os
+
 import numpy as np
 import torch
 from l3d.events import ARMS, ContactEvent, strip_meta
@@ -32,6 +34,11 @@ class LearnedExecutorPolicy:
         self.n_act = self.cfg["model"].get("n_action_steps", 8)
         self.n_points = self.cfg["model"].get("n_points", 256)
         self.ddim_steps, self.done_thresh = ddim_steps, done_thresh
+        # debug-only overrides (gate-G1 investigation, 2026-11-27); defaults unchanged when unset
+        if os.environ.get("L3D_DDIM_STEPS"):
+            self.ddim_steps = int(os.environ["L3D_DDIM_STEPS"])
+        if os.environ.get("L3D_N_ACT"):
+            self.n_act = int(os.environ["L3D_N_ACT"])
         self.plan: List[ContactEvent] = []
         self.queues = [[], []]
         self.ptr = [0, 0]
