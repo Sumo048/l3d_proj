@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## GATE G1 FAILED for the first models (2026-11-27 ~12:45)
+- L-blind at L0 on oracle events: 7/128 valid episodes (~5%); expert 80–100% on the same scenes. Brief: stop new work, debug.
+- debug/action_replay: replaying the expert's recorded action_qpos through env.take_action on training seeds SUCCEEDS (place_object_stand seeds 0,1: success at frame ~120, final joint dist 0.047) → labels and the execution path are correct; the policy is at fault.
+- Next (in order): debug/g1_inference (existing L-geom: n_act 4 vs 8, DDIM 50 vs 10; 3 tasks) → if still < 50%, the one fallback retrain: 2 observation frames (needs dataset/model/runtime support) + early stop on val action error, on the full labels (beat_block_hammer now 60).
+- New E1 work held until G1 passes. A100 worker 24692419 submitted (lane job 24692312 saved + cancelled).
+
 ## E1 L0 interim + G1 risk (2026-11-27 ~12:40, A100 worker 24626542)
 - Interim screening (success/valid): expert high everywhere (beat_block_hammer 15/20 lowest). P = expert on click_bell 7/7, place_container_plate, place_empty_cup 9/9, place_object_stand 5/5; P 0/4 move_can_pot, 0/4 place_shoe (P limitation, to diagnose). L-blind 0/4 so far; H with oracle events (final L-geom) 0/2 in the demo.
 - Many invalid seeds (instance-level draws, unstable scenes): pick_diverse_bottles 5 valid of 20. Top-up seeds needed so every cell has 20 valid.
