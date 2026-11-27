@@ -20,7 +20,7 @@ from l3d.data.dataset import Normalizer
 def build_model(cfg):
     m = cfg["model"]
     return L3DPolicy(horizon=m.get("horizon", 16), use_pcd=m.get("use_pcd", False), emb=m.get("emb", 256),
-                     dims=tuple(m.get("dims", (128, 256, 512))))
+                     dims=tuple(m.get("dims", (128, 256, 512))), n_obs_steps=m.get("n_obs_steps", 1))
 
 
 class LearnedExecutorPolicy:
@@ -39,6 +39,8 @@ class LearnedExecutorPolicy:
             self.ddim_steps = int(os.environ["L3D_DDIM_STEPS"])
         if os.environ.get("L3D_N_ACT"):
             self.n_act = int(os.environ["L3D_N_ACT"])
+        self.k = self.cfg["model"].get("n_obs_steps", 1)
+        self.hist = []  # normalized proprio of the previous act() calls (<= k-1 entries, oldest first)
         self.plan: List[ContactEvent] = []
         self.queues = [[], []]
         self.ptr = [0, 0]
@@ -49,6 +51,7 @@ class LearnedExecutorPolicy:
         self.plan = strip_meta(plan)
         self.queues = [[e for e in self.plan if e.arm == a] for a in ARMS]
         self.ptr = [0, 0]
+        self.hist = []
         self.done_prob = (0.0, 0.0)
         self.rng = np.random.default_rng(seed)
 
@@ -81,7 +84,11 @@ class LearnedExecutorPolicy:
             q, p = self.queues[a], self.ptr[a]
             tok[a, 0] = build_token(q[p] if p < len(q) else None, ee)
             tok[a, 1] = build_token(q[p + 1] if p + 1 < len(q) else None, ee)
-        b = dict(proprio=self.norm.proprio(prop), tok=tok)
+        cur = self.norm.proprio(prop)
+        if self.k > 1:  # [k,34] oldest first; pad at episode start by repeating the earliest observation
+            h = (self.hist + [cur])[-self.k:]
+            cur = np.stack([h[0]] * (self.k - len(h)) + h).astype(np.float32)
+        b = dict(proprio=cur, tok=tok)
         if self.use_pcd:
             pts, valid = sample_pcd(obs.get("pcd"), self.n_points, rng if rng is not None else self.rng)
             arm = self.pcd_arm
@@ -93,6 +100,8 @@ class LearnedExecutorPolicy:
         b = self.prepare(obs, rng)
         b = {k: torch.as_tensor(np.asarray(v))[None].to(self.device) for k, v in b.items()}
         x, done = self.model.sample(b, self.ddim_steps)
+        if self.k > 1:
+            self.hist = (self.hist + [b["proprio"][0, -1].cpu().numpy()])[-(self.k - 1):]
         self.done_prob = tuple(float(d) for d in done[0])
         a = self.norm.unact(x[0, :self.n_act].cpu().numpy())
         for i in range(2):

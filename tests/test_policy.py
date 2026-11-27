@@ -224,3 +224,81 @@ def test_eval_seeds_never_reach_training(tmp_path):
     assert [os.path.basename(p) for p in list_cache(str(tmp_path))] == ["ep_0000005.npz"]
     assert C.eligible(dict(success=True, instance_level="L0", seed=7))
     assert not C.eligible(dict(success=True, instance_level="L0", seed=EVAL_SEED_MIN))
+
+
+# ---- v2: observation history + early-stop metric
+def test_n_obs1_backward_compat():
+    """n_obs_steps=1 (default) builds the same parameters/outputs as the pre-history model and v1 state dicts load."""
+    from l3d.policy.runtime import build_model
+    from l3d.policy.model import L3DPolicy
+    cfg = yaml.safe_load(open(os.path.join(ROOT, "configs", "lgeom.yaml")))
+    assert "n_obs_steps" not in cfg["model"]
+    torch.manual_seed(0); m1 = build_model(cfg).eval()
+    torch.manual_seed(0); m2 = L3DPolicy(horizon=16, use_pcd=True, emb=256, dims=(128, 256, 512)).eval()
+    sd = m2.state_dict()
+    assert m1.k == 1 and list(m1.state_dict()) == list(sd) and all(torch.equal(m1.state_dict()[k], sd[k]) for k in sd)
+    m1.load_state_dict(sd)
+    r = np.random.default_rng(0)
+    b = dict(proprio=torch.tensor(r.normal(size=(3, 34)), dtype=torch.float32), tok=torch.zeros(3, 2, 2, tokens.TOKEN_DIM),
+             pcd=torch.tensor(r.normal(size=(3, 256, 3)), dtype=torch.float32), pcd_valid=torch.ones(3), pcd_arm=torch.zeros(3, dtype=torch.long))
+    assert torch.equal(m1.encode(b), m2.encode(b))
+    torch.manual_seed(1); x1, d1 = m1.sample(b); torch.manual_seed(1); x2, d2 = m2.sample(b)
+    assert torch.equal(x1, x2) and torch.equal(d1, d2)
+
+
+def test_history_runtime_equals_dataset_windows(tmp_path):
+    """Runtime rolling buffer (act() every `stride` frames) == dataset proprio windows (oldest first, frame-0 padding)."""
+    from l3d import train
+    from l3d.data.format import load_cache
+    from l3d.data.dataset import ChunkDataset
+    from l3d.policy.runtime import LearnedExecutorPolicy
+    cfg = _cfg("lblind_v2", tmp_path)
+    assert cfg["model"]["n_obs_steps"] == 2 and cfg["train"]["early_stop_metric"] == "val_action_mse"
+    for k, stride in ((2, 8), (3, 4)):
+        cfg["model"].update(n_obs_steps=k, obs_stride=stride); cfg["out_dir"] = str(tmp_path / f"o{k}")
+        train.run(cfg, max_steps=1, log=lambda s: None)
+        pol = LearnedExecutorPolicy(os.path.join(cfg["out_dir"], "best.pt"), "cpu")
+        assert pol.k == k and pol.model.k == k
+        npz = _label_files(os.path.dirname(cfg["data_dir"]))[2]
+        side = json.load(open(npz[:-4] + ".json")); ep = dict(np.load(npz))
+        ce = load_cache(os.path.join(cfg["data_dir"], os.path.relpath(npz, os.path.join(os.path.dirname(cfg["data_dir"]), "labels"))))
+        ds = ChunkDataset(None, [ce], stats=pol.norm.s, horizon=16, use_pcd=False, train=False, n_obs_steps=k, obs_stride=stride)
+        pol.reset([ContactEvent.from_dict(e) for e in side["events"]])
+        seen = []
+        orig = pol.model.sample
+        pol.model.sample = lambda b, steps: (seen.append(b["proprio"][0].numpy().copy()), orig(b, steps))[1]
+        ts = list(range(0, len(ce), stride))
+        for t in ts:
+            pol.act(O.episode_obs(ep, t))
+        assert len(pol.hist) == k - 1
+        for t, got in zip(ts, seen):
+            want = ds[t]["proprio"].numpy()
+            assert got.shape == (k, 34) and np.allclose(got, want, atol=1e-5), (t, k)
+        pol.reset([]); assert pol.hist == []  # reset clears the buffer
+
+
+def test_early_stop_metric_selection(tmp_path):
+    """val_action_mse: best.pt is the evaluation with the lowest logged val action MSE; default metric is val_loss with
+    the old log format."""
+    import re
+    from l3d import train
+    logs = []
+    cfg = _cfg("lblind", tmp_path, n=6)
+    cfg["train"].update(val_every=2, patience=3, val_frac=0.34, lr=1e-3)
+    train.run(cfg, max_steps=4, log=logs.append)
+    assert any(re.search(r"step 2 val \d", l) for l in logs) and not any("val_action_mse" in l for l in logs)
+    logs.clear(); cfg["train"]["early_stop_metric"] = "val_action_mse"; cfg["out_dir"] = str(tmp_path / "mse")
+    train.run(cfg, max_steps=30, resume=False, log=logs.append)
+    ev = [(int(m.group(1)), float(m.group(3))) for l in logs if (m := re.search(r"step (\d+) val_loss ([\d.]+) val_action_mse ([\d.]+)", l))]
+    assert len(ev) >= 3
+    assert torch.load(os.path.join(cfg["out_dir"], "best.pt"), weights_only=False)["step"] == min(ev, key=lambda e: e[1])[0]
+
+
+@pytest.mark.parametrize("name", ["lblind_v2", "lgeom_v2"])
+def test_v2_configs_same_as_v1(name):
+    ld = lambda n: yaml.safe_load(open(os.path.join(ROOT, "configs", n + ".yaml")))
+    v1, v2 = ld(name[:-3]), ld(name)
+    assert v2["model"]["n_obs_steps"] == 2 and v2["train"]["early_stop_metric"] == "val_action_mse"
+    m2 = {k: v for k, v in v2["model"].items() if k not in ("n_obs_steps", "obs_stride")}
+    t2 = {k: v for k, v in v2["train"].items() if k != "early_stop_metric"}
+    assert m2 == v1["model"] and t2 == v1["train"] and v2["aug"] == v1["aug"]

@@ -105,10 +105,10 @@ class L3DPolicy(nn.Module):
     embedding. The done head emits 2 logits (left, right arm: 'its current event completes within this chunk')."""
 
     def __init__(s, proprio_dim=34, action_dim=14, token_dim=68, horizon=16, use_pcd=False, emb=256,
-                 dims=(128, 256, 512), train_T=100):
+                 dims=(128, 256, 512), train_T=100, n_obs_steps=1):
         super().__init__()
-        s.H, s.A, s.use_pcd = horizon, action_dim, use_pcd
-        s.pe, s.te = mlp(proprio_dim, emb), mlp(token_dim, emb)
+        s.H, s.A, s.use_pcd, s.k = horizon, action_dim, use_pcd, n_obs_steps
+        s.pe, s.te = mlp(proprio_dim * n_obs_steps, emb), mlp(token_dim, emb)  # k=1: identical to before
         s.null = nn.Parameter(torch.zeros(2, emb))  # [role: current/next]
         s.arm_mix = nn.Linear(2 * emb, emb)
         s.arm_emb = nn.Parameter(torch.randn(2, emb) * 0.02)
@@ -126,7 +126,7 @@ class L3DPolicy(nn.Module):
         present = (tok[..., 6] > 0.5)[..., None]
         e = torch.where(present, s.te(tok), s.null)
         arm = F.relu(s.arm_mix(e.flatten(2))) + s.arm_emb  # [B,2,emb]
-        z = [s.pe(b["proprio"]), arm[:, 0], arm[:, 1]]
+        z = [s.pe(b["proprio"].flatten(1)), arm[:, 0], arm[:, 1]]
         if s.use_pcd:
             v = b["pcd_valid"][:, None] > 0.5
             z.append(torch.where(v, s.pn(b["pcd"]), s.pcd_null) + s.pcd_arm_emb(b["pcd_arm"].long() + 1))
