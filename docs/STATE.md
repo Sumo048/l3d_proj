@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## PROJECT THESIS (user decision 2026-11-26 ~17:00)
+- **Claim to test: 3D tools help a VLM control robots better than standard ways.** E2 (VLM arms) is the headline; E1 is supporting (core cells kept, 100-episode finals trimmed to the headline comparison).
+- Arms (same VLM/tasks/seeds): full system (VLM → pointer → 3D lift → H); VLM → lift → P (prior-work style); **VLM without 3D lift** (VLM writes 3D coordinates directly); **VLM 2D-only** (pixels → table plane); reactive vs one-shot; oracle and expert ceilings.
+- Standard-way reference: **published RoboTwin DP/ACT/DP3/Pi0** (not retrained) → the headline table must score our system with **RoboTwin's own evaluation protocol** (their seeds/episode counts, Easy/Hard).
+- Deviation from the brief's framing (§1 questions 1–4 remain answered as supporting results).
+
 ## Reactive VLM (user request 2026-11-26 ~16:45) — extension of the brief
 - User: the VLM should see subsequent frames so the system is reactive. Brief §5 says plan once from the first frame; one-shot stays as E2's baseline, and reactive re-planning is an added arm on the same seeds.
 - Design: tool-calling controller (look, point, lift, surface_normal, execute_skill [H/P/L for one event], optional check_success (oracle, off by default, logged), done). The reasoner sees the current frame at each turn; budget 12 turns. Models and simulator must share one job, so the VLM runs on Delta 4-GPU nodes (reasoner GPU0, pointer GPU1, sim GPU2–3) via the x86 env $L3D_DATA/envs/vlm (never run on GPU).
