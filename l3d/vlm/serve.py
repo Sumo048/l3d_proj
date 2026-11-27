@@ -94,6 +94,23 @@ class Client:
                                            temperature=temperature, seed=seed, extra_body=extra)
         return r.choices[0].message.content or ""
 
+    def chat_messages(self, messages: list, max_tokens: int = 1024, temperature: float = 0.0, seed: int = 0) -> str:
+        """Multi-turn variant for the reactive agent (l3d/agent). `messages` are OpenAI-style; a content part
+        {"type": "image", "image": <ndarray|PIL>} is converted to an image_url data URL. chat() is unchanged."""
+        msgs = []
+        for m in messages:
+            c = m["content"]
+            if isinstance(c, list):
+                c = [{"type": "image_url", "image_url": {"url": encode_image(p["image"])}} if p.get("type") == "image" else p
+                     for p in c]
+            msgs.append({"role": m["role"], "content": c})
+        extra = {}
+        if self.enable_thinking is not None:
+            extra["chat_template_kwargs"] = {"enable_thinking": self.enable_thinking}
+        r = self.c.chat.completions.create(model=self.model, messages=msgs, max_tokens=max_tokens,
+                                           temperature=temperature, seed=seed, extra_body=extra)
+        return r.choices[0].message.content or ""
+
 
 def main():
     ap = argparse.ArgumentParser()

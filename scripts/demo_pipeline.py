@@ -128,6 +128,8 @@ def _canvas(info: dict, img: Optional[np.ndarray], title: str, body: List, scale
     if info["plan_source"] == "oracle":
         dr.rectangle([0, 42, W, HEAD_H - 2], fill=WARN)
         _text(dr, (8, 45), "PLAN SOURCE = ORACLE (ground-truth contact events, NOT the VLM)", 14, (255, 255, 255))
+    elif info["plan_source"] == "reactive":
+        _text(dr, (8, 45), "REACTIVE VLM controller: sees the current frame, calls tools (reasoner + pointer)", 13, (120, 220, 140))
     else:
         _text(dr, (8, 45), "Plan source: VLM (reasoner + pointer + depth lifting)", 13, (120, 220, 140))
     if img is not None:
@@ -251,6 +253,79 @@ def compose_rollout(frames: List[np.ndarray], phase_log: List[dict], info: Optio
             body += ["", ("SUCCESS" if success else "FAILURE", (60, 220, 90) if success else (240, 70, 70))]
         out.append(_canvas(info, frames[i], "Rollout", body))
     return out
+
+
+# ------------------------------------------------------------------ reactive mode (compose is CPU-tested; recorder UNVERIFIED)
+def _turn_line(t: dict, n: int = 96) -> str:
+    a = json.dumps(t["args"], separators=(",", ":")) if t.get("args") else ""
+    s = f"{t['turn']}. {t['tool']}({a}) -> {t['result']}"
+    return s if len(s) <= n else s[: n - 3] + "..."
+
+
+def compose_reactive(frames: List[np.ndarray], turns: List[dict], info: Optional[dict] = None,
+                     success: Optional[bool] = None, per_skill_frames: int = 40, hold: int = 12, last_n: int = 6):
+    """GIF frames for a reactive episode. turns[i] = dict(turn, tool, args, result, image (RGB or None),
+    f0, f1 = indices into `frames` recorded while that tool ran). Every reasoner turn gets a card (the turn's own
+    image for look, else the newest frame) with the tool call + result; skill executions follow as rollout frames
+    with the running turn log beside them. -> (images, durations_ms)."""
+    info = dict(info or {})
+    info["plan_source"] = "reactive"
+    for k, v in dict(task="?", level="?", seed="?", executor="?").items():
+        info.setdefault(k, v)
+    imgs: List[Image.Image] = []
+    dur: List[int] = []
+    cur = None
+    for i, t in enumerate(turns):
+        if t.get("image") is not None:
+            cur = t["image"]
+        elif 0 < t["f0"] <= len(frames):
+            cur = frames[t["f0"] - 1]
+        if cur is None:
+            cur = np.zeros((IMG_H, IMG_W, 3), np.uint8)
+        past = turns[max(0, i - last_n + 1): i + 1]
+        log = [(_turn_line(p), (255, 220, 120) if p is t else FG) for p in past]
+        imgs.append(_canvas(info, cur, f"Turn {t['turn']}: {t['tool']}", [("REASONER TURNS", DIM)] + log))
+        dur.append(1600)
+        seg = frames[t["f0"]:t["f1"]]
+        if len(seg):
+            idx = np.unique(np.linspace(0, len(seg) - 1, min(per_skill_frames, len(seg))).round().astype(int))
+            body = [("EXECUTING", DIM), (_turn_line(t, 200), (110, 190, 255)), ""] + log[:-1]
+            for j in idx:
+                imgs.append(_canvas(info, seg[j], f"Turn {t['turn']}: {t['tool']} running", body))
+                dur.append(80)
+            cur = seg[idx[-1]]
+    if imgs and success is not None:
+        for _ in range(hold):
+            im = imgs[-1].copy()
+            _text(ImageDraw.Draw(im), (IMG_W + 10, HEAD_H + IMG_H - 30), "SUCCESS" if success else "FAILURE", 20,
+                  (60, 220, 90) if success else (240, 70, 70))
+            imgs.append(im)
+            dur.append(250)
+    return imgs, dur
+
+
+class ReactiveRecorder:
+    """Hooks for l3d.agent.rollout_reactive: collects sim frames (class-level Scene.step wrap) and per-turn spans."""
+
+    def __init__(self, env, info: dict):
+        install_recorder()
+        self.sink, self.turns, self.info, self._f0 = [], [], info, 0
+        _REC.update(env=env, sink=self.sink, log=[], n=0)
+
+    def on_start(self, turn, name, args):
+        self._f0 = len(self.sink)
+
+    def on_step(self, rec, image):
+        if rec.get("tool") is None:
+            return
+        self.turns.append(dict(turn=rec["turn"], tool=rec["tool"], args=rec["args"], result=rec["result"],
+                               image=image, f0=self._f0, f1=len(self.sink)))
+
+    def save(self, path: str, success: bool) -> None:
+        _REC.update(env=None, sink=None)
+        imgs, dur = compose_reactive(self.sink, self.turns, self.info, success)
+        if imgs:
+            save_gif(imgs, dur, path)
 
 
 def save_gif(images: List[Image.Image], durations: List[int], path: str) -> None:
