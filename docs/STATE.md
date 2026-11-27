@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Fallback retrain v2 started (2026-11-27)
+- Code: model.n_obs_steps (proprio history, stride = n_action_steps = 8 so training windows match runtime calls), train.early_stop_metric = val_action_mse (DDIM samples on 256 fixed val windows). Defaults unchanged; v1 checkpoints load bit-identically (tests 19/19).
+- configs/{lblind,lgeom}_v2.yaml = v1 + n_obs_steps 2 + val_action_mse early stop. Data: full labels (beat_block_hammer 60 after converting 40 more).
+- DeltaAI worker 3687818 (2 GH200) for train/lblind_v2/s0, train/lgeom_v2/s0. Runs in parallel with debug/g1_inference (existing L-geom, inference settings) on the next Delta worker.
+- Known caveat: HybridExecutor reset() on each skill switch clears the history (padded by repetition).
+
 ## GATE G1 FAILED for the first models (2026-11-27 ~12:45)
 - L-blind at L0 on oracle events: 7/128 valid episodes (~5%); expert 80–100% on the same scenes. Brief: stop new work, debug.
 - debug/action_replay: replaying the expert's recorded action_qpos through env.take_action on training seeds SUCCEEDS (place_object_stand seeds 0,1: success at frame ~120, final joint dist 0.047) → labels and the execution path are correct; the policy is at fault.
