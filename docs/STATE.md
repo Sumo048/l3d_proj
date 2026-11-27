@@ -87,6 +87,10 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Team board and repo (2026-11-27)
+- Team board (artifact, shared store): https://claude.ai/artifact/YEonnguPBwkHXfXiSSW4PP. 6 chunks × 3 experiments; claims in `chunks/*`, per-experiment names in `assignees/*`, results in `results/*`, links in `meta/links`. SUMO holds A1, C1, E1, E3.
+- GitHub: git@github.com:Sumo048/l3d_proj.git; this worktree's branch is pushed as `dev` (never to main).
+
 ## PROJECT THESIS (user decision 2026-11-26 ~17:00)
 - **Claim to test: 3D tools help a VLM control robots better than standard ways.** E2 (VLM arms) is the headline; E1 is supporting (core cells kept, 100-episode finals trimmed to the headline comparison).
 - Arms (same VLM/tasks/seeds): full system (VLM → pointer → 3D lift → H); VLM → lift → P (prior-work style); **VLM without 3D lift** (VLM writes 3D coordinates directly); **VLM 2D-only** (pixels → table plane); reactive vs one-shot; oracle and expert ceilings.
