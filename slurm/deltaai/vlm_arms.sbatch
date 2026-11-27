@@ -1,0 +1,97 @@
+#!/bin/bash
+#SBATCH -A bjmd-dtai-gh
+#SBATCH -p ghx4-interactive
+#SBATCH --gpus-per-node=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=100g
+#SBATCH --time=02:00:00
+#SBATCH -J l3d_vlm_arms_ai
+#SBATCH -o /work/hdd/bjmd/sbhattacharya5/l3d/logs/trackD/ai_arms_%j.out
+# Precompute the comparison-arm plans for given first-frame dirs (the full-system plan too, so all three arms share the
+# same reasoner skeleton and pointer pixels):
+#   full   : reasoner -> pointer -> depth lift                          -> cache/vlm_plans/<name>.jsonl
+#   nolift : reasoner writes 3D points directly (no depth/pointer/lift) -> cache/vlm_plans/<name>_nolift.jsonl
+#   2d     : same pointer pixels as full, camera ray x table plane      -> cache/vlm_plans/<name>_2d.jsonl
+#   sbatch [--export=ALL,FRAME_DIRS="<dir1> <dir2>",PLAN_NAMES="a_L0 b_L0"] slurm/deltaai/vlm_arms.sbatch
+#   or     --export=ALL,TASKS="a b",LEVEL=L0   (dirs = $L3D_DATA/cache/first_frames/<task>/<level>, names <task>_<level>)
+#   (run scripts/sync_mirror.sh first)
+# PLAN_NAMES (same order as FRAME_DIRS) default to <task>_<level> taken from the dir path, which is what
+# `l3d.eval.rollout --plan_source vlm --vlm_arm ...` reads. Existing entries are never recomputed.
+# Modelled on vlm_plan.sbatch with the same safety properties: fixed pipeline, exits on completion or on any failure
+# (incl. a server that dies or never comes up), servers always killed (own process group, EXIT trap) and GPU memory
+# checked free between the two models, code from the /work mirror. One reasoner server serves both reasoner prompts.
+set -euo pipefail
+export L3D_DATA=/work/hdd/bjmd/sbhattacharya5/l3d
+M=$L3D_DATA/code_mirror
+cd $M; export PYTHONPATH=$M HF_HUB_OFFLINE=1
+set +u; module load python/vllm/0.33.0; set -u      # CUDA 13 toolkit, gcc for flashinfer, vllm env vars
+export L3D_VLM_ENV=$L3D_DATA/envs/deltaai/vlm
+PY=$L3D_VLM_ENV/bin/python
+export VLLM_CACHE_ROOT=$L3D_DATA/cache/deltaai/vllm FLASHINFER_WORKSPACE_BASE=$L3D_DATA/cache/deltaai/flashinfer
+export HF_HOME=$L3D_DATA/cache/deltaai/hf
+mkdir -p $VLLM_CACHE_ROOT $FLASHINFER_WORKSPACE_BASE $HF_HOME
+LOG=$L3D_DATA/logs/trackD
+LEVEL=${LEVEL:-L0}
+if [ -z "${FRAME_DIRS:-}" ]; then
+  TASKS=${TASKS:-"place_container_plate press_stapler place_empty_cup"}
+  FRAME_DIRS=""; PLAN_NAMES=""
+  for t in $TASKS; do FRAME_DIRS="$FRAME_DIRS $L3D_DATA/cache/first_frames/$t/$LEVEL"; PLAN_NAMES="$PLAN_NAMES ${t}_$LEVEL"; done
+fi
+read -r -a FD <<< "$FRAME_DIRS"
+if [ -n "${PLAN_NAMES:-}" ]; then
+  read -r -a PN <<< "$PLAN_NAMES"
+else
+  PN=(); for d in "${FD[@]}"; do PN+=("$(basename $(dirname $d))_$(basename $d)"); done
+fi
+[ ${#FD[@]} -eq ${#PN[@]} ] || { echo "FRAME_DIRS and PLAN_NAMES differ in length"; exit 1; }
+for d in "${FD[@]}"; do [ -n "$(ls $d 2>/dev/null)" ] || { echo "no first frames in $d: run scripts/demo_gpu.sh frames (or l3d.vlm.sim_frames) on a GPU node first"; exit 1; }; done
+mkdir -p $L3D_DATA/cache/vlm_plans $LOG
+OUTF() { echo $L3D_DATA/cache/vlm_plans/$1.jsonl; }   # the arm suffix (_nolift/_2d) is added by l3d.vlm.plan --arm
+SRV=""
+trap '[ -n "$SRV" ] && kill -KILL -- -$SRV 2>/dev/null || true' EXIT
+# start_srv <model> <port>: returns only when ready; fails if it dies or takes > 20 min
+start_srv() {
+  setsid $PY -m l3d.vlm.serve --model $1 --port $2 > $LOG/ai_srv_$1_$2.log 2>&1 &   # own process group: kill reaches EngineCore too
+  SRV=$!
+  for i in $(seq 1 240); do
+    kill -0 $SRV 2>/dev/null || { echo "server $1 died"; tail -30 $LOG/ai_srv_$1_$2.log; exit 1; }
+    env -u LD_LIBRARY_PATH curl -sf localhost:$2/v1/models >/dev/null && return 0
+    sleep 5
+  done
+  echo "server $1 timeout"; exit 1
+}
+stop_srv() {
+  kill -TERM -- -$SRV 2>/dev/null || true
+  for i in $(seq 1 24); do kill -0 $SRV 2>/dev/null || break; sleep 5; done
+  kill -KILL -- -$SRV 2>/dev/null || true
+  wait $SRV 2>/dev/null || true; SRV=""
+  for i in $(seq 1 24); do   # wait until the GPU memory is really free before the next server
+    [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2000 ] && return 0; sleep 5
+  done
+  echo "GPU memory not freed"; nvidia-smi; exit 1
+}
+
+date; hostname; uname -m; nvidia-smi --query-gpu=name,memory.total --format=csv
+$PY -c "import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)"
+T0=$(date +%s)
+start_srv reasoner 8100; date; echo "reasoner ready after $(( $(date +%s)-T0 )) s"
+for i in "${!FD[@]}"; do
+  # full-system reasoner prompt (also feeds the 2d arm) and the no-lift prompt (3D points written by the VLM)
+  $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:8100/v1 | tee $LOG/ai_arms_reasoner_${PN[$i]}.log
+  $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:8100/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
+done
+date; echo "reasoner stages done after $(( $(date +%s)-T0 )) s"
+stop_srv
+T1=$(date +%s)
+start_srv pointer 8101; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
+for i in "${!FD[@]}"; do
+  $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:8101/v1 | tee $LOG/ai_arms_pointer_${PN[$i]}.log
+done
+date; echo "pointer stages done after $(( $(date +%s)-T1 )) s"
+stop_srv
+for i in "${!FD[@]}"; do
+  for arm in full nolift 2d; do
+    $PY -m l3d.vlm.plan --arm $arm --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage assemble | tee $LOG/ai_arms_assemble_${arm}_${PN[$i]}.log
+  done
+done
+date; echo "VLM ARMS DONE"

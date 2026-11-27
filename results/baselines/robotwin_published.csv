@@ -1,0 +1,141 @@
+task,method,setting,success,source,status
+beat_block_hammer,RDT,Easy,0.77,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,RDT,Hard,0.37,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,Pi0,Easy,0.43,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,Pi0,Hard,0.21,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,ACT,Easy,0.56,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,ACT,Hard,0.03,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,DP,Easy,0.42,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,DP3,Easy,0.72,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+beat_block_hammer,DP3,Hard,0.08,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_alarmclock,RDT,Easy,0.61,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,RDT,Hard,0.12,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,Pi0,Easy,0.63,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,Pi0,Hard,0.11,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,ACT,Easy,0.32,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,ACT,Hard,0.04,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,DP,Easy,0.61,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,DP,Hard,0.05,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,DP3,Easy,0.77,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_alarmclock,DP3,Hard,0.14,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+click_bell,RDT,Easy,0.80,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,RDT,Hard,0.09,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,Pi0,Easy,0.44,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,Pi0,Hard,0.03,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,ACT,Easy,0.58,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,ACT,Hard,0.03,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,DP,Easy,0.54,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,DP3,Easy,0.90,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+click_bell,DP3,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2); also Table 5",cross_checked_Table5_and_Table10
+move_can_pot,RDT,Easy,0.25,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,RDT,Hard,0.12,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,Pi0,Easy,0.58,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,Pi0,Hard,0.21,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,ACT,Easy,0.22,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,ACT,Hard,0.04,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,DP,Easy,0.39,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,DP3,Easy,0.70,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+move_can_pot,DP3,Hard,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,RDT,Easy,0.02,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,RDT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,Pi0,Easy,0.27,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,Pi0,Hard,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,ACT,Easy,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,DP,Easy,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,DP3,Easy,0.52,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+pick_diverse_bottles,DP3,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,RDT,Easy,0.10,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,RDT,Hard,0.02,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,Pi0,Easy,0.17,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,Pi0,Hard,0.04,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,ACT,Easy,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,DP,Easy,0.14,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,DP3,Easy,0.26,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_basket,DP3,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,RDT,Easy,0.05,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,RDT,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,Pi0,Easy,0.23,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,Pi0,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,ACT,Easy,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,DP,Easy,0.11,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,DP3,Easy,0.19,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_bread_skillet,DP3,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,RDT,Easy,0.78,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,RDT,Hard,0.17,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,Pi0,Easy,0.88,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,Pi0,Hard,0.45,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,ACT,Easy,0.72,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,ACT,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,DP,Easy,0.41,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,DP3,Easy,0.86,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_container_plate,DP3,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,RDT,Easy,0.56,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,RDT,Hard,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,Pi0,Easy,0.37,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,Pi0,Hard,0.11,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,ACT,Easy,0.61,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,DP,Easy,0.37,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,DP3,Easy,0.65,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_empty_cup,DP3,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,RDT,Easy,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,RDT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,Pi0,Easy,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,Pi0,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,ACT,Easy,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,DP,Easy,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,DP3,Easy,0.04,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_mouse_pad,DP3,Hard,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,RDT,Easy,0.15,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,RDT,Hard,0.05,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,Pi0,Easy,0.36,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,Pi0,Hard,0.11,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,ACT,Easy,0.01,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,DP,Easy,0.22,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,DP3,Easy,0.60,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_object_stand,DP3,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,RDT,Easy,0.15,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,RDT,Hard,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,Pi0,Easy,0.35,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,Pi0,Hard,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,ACT,Easy,0.02,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,DP,Easy,0.13,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,DP3,Easy,0.44,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_phone_stand,DP3,Hard,0.02,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,RDT,Easy,0.35,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,RDT,Hard,0.07,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,Pi0,Easy,0.28,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,Pi0,Hard,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,ACT,Easy,0.05,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,ACT,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,DP,Easy,0.23,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,DP3,Easy,0.58,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+place_shoe,DP3,Hard,0.02,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,RDT,Easy,0.41,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,RDT,Hard,0.24,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,Pi0,Easy,0.62,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,Pi0,Hard,0.29,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,ACT,Easy,0.31,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,ACT,Hard,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,DP,Easy,0.06,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,DP,Hard,0.00,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,DP3,Easy,0.69,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page
+press_stapler,DP3,Hard,0.03,"https://arxiv.org/html/2506.18088v2 (Table 10, Appendix K; RoboTwin 2.0, arXiv 2506.18088v2)",single_extraction_UNVERIFIED_against_PDF_page

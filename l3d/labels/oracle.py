@@ -17,7 +17,8 @@ def plan_path(task: str, seed: int, level: str, root: str = DEFAULT_ROOT) -> str
     return os.path.join(root, task, level, f"ep_{seed:07d}.json")
 
 
-def get_plan(task: str, seed: int, level: str, root: str = DEFAULT_ROOT, generate: bool = True) -> List[ContactEvent]:
+def get_plan(task: str, seed: int, level: str, root: str = DEFAULT_ROOT, generate: bool = True,
+             want_instance_filter: bool = True) -> List[ContactEvent]:
     """Ordered oracle ContactEvents (base frame, meta kept; call l3d.events.strip_meta before executing).
 
     Reads the cached label sidecar; if missing and `generate`, runs the expert once for this seed
@@ -28,7 +29,7 @@ def get_plan(task: str, seed: int, level: str, root: str = DEFAULT_ROOT, generat
         if not generate:
             raise FileNotFoundError(p)
         from l3d.labels.generate import run_episode, save_episode
-        side, res = run_episode(task, seed, level, depth=False)
+        side, res = run_episode(task, seed, level, depth=False, want_instance_filter=want_instance_filter)
         if side is None:
             raise RuntimeError(f"no oracle plan for {task} seed {seed} level {level}: {str(res)[:200]}")
         save_episode(os.path.dirname(p), seed, side, res)

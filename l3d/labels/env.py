@@ -14,7 +14,9 @@ import yaml
 
 L3D_DATA = os.environ.get("L3D_DATA", "/work/hdd/bjmd/sbhattacharya5/l3d")
 RT = os.environ.get("ROBOTWIN_ROOT", os.path.join(L3D_DATA, "third_party", "RoboTwin"))
-LEVEL_CONFIG = {"L0": "demo_clean", "L1": "demo_clean", "L2": "demo_randomized"}
+LEVEL_CONFIG = {"L0": "demo_clean", "L1": "demo_clean", "L2": "demo_randomized",
+                # RoboTwin protocol labels (l3d.eval.rollout --protocol robotwin): Easy / Hard, no instance split
+                "RT-Easy": "demo_clean", "RT-Hard": "demo_randomized"}
 
 
 def _enter_robotwin():

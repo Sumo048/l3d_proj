@@ -114,3 +114,41 @@ def to_base_dir(d_world: np.ndarray, world_to_base: np.ndarray) -> list:
     T_wb = F.inv_T(np.asarray(world_to_base, np.float64))
     d = np.asarray(F.world_to_base_dirs(np.asarray(d_world, np.float64), T_wb)).reshape(3)
     return (d / np.linalg.norm(d)).tolist()
+
+
+# ---- 2D-only lifting (arm "2d"): camera ray -> horizontal table plane, NO depth ----
+DEFAULT_TABLE_Z = 0.74  # world height (m) of the table surface when meta has no "table_height"
+
+
+def table_height(meta: dict) -> float:
+    """World-frame table height: meta["table_height"] if present and finite, else DEFAULT_TABLE_Z."""
+    h = meta.get("table_height")
+    try:
+        h = float(h)
+    except (TypeError, ValueError):
+        return DEFAULT_TABLE_Z
+    return h if np.isfinite(h) else DEFAULT_TABLE_Z
+
+
+def ray_table_world(K, cam_to_world, u: float, v: float, z_table: float) -> Optional[np.ndarray]:
+    """World point where the camera ray through pixel (u,v) meets the plane z = z_table, or None if the ray is
+    parallel to / points away from the plane. Ray maths through l3d.frames (pixel at unit depth -> world)."""
+    T = np.asarray(cam_to_world, np.float64)
+    origin = T[:3, 3]
+    p1 = F.pixel_depth_to_world([u, v], 1.0, np.asarray(K, np.float64), T).reshape(3)  # a point on the ray
+    d = p1 - origin
+    if abs(d[2]) < 1e-9:
+        return None
+    t = (z_table - origin[2]) / d[2]
+    if t <= 0:
+        return None
+    return origin + t * d
+
+
+def lift_pixel_table(K, cam_to_world, world_to_base, u, v, z_table: float = DEFAULT_TABLE_Z):
+    """-> 3D point in the arm base frame (list of 3 floats) on the table plane, or None."""
+    pw = ray_table_world(K, cam_to_world, u, v, z_table)
+    if pw is None:
+        return None
+    T_wb = F.inv_T(np.asarray(world_to_base, np.float64))
+    return np.asarray(F.world_to_base_points(pw, T_wb)).reshape(3).tolist()

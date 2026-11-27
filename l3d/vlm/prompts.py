@@ -127,3 +127,97 @@ def parse_points(text: str, w: int, h: int) -> List[Tuple[float, float]]:
     except Exception:
         pts = [(float(a), float(b)) for a, b in re.findall(r"\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]", body)]
     return [(x / 1000.0 * (w - 1), y / 1000.0 * (h - 1)) for x, y in pts if 0 <= x <= 1000 and 0 <= y <= 1000]
+
+
+# ------------------------------ arm "nolift": the VLM writes 3D points directly ------------------------------
+# No depth map, no pointer, no lift. The reasoner (Qwen3.6-27B, the more capable generalist; the pointer model is
+# grounding-tuned for 2D points and not trained to emit metric 3D coordinates) gets the image, the instruction and
+# a plain-text camera description, and answers with base-frame metres.
+NOLIFT_SYSTEM = (
+    REASONER_SYSTEM.replace("You output a short ordered plan as JSON that calls the available skills.",
+                            "You output a short ordered plan as JSON that calls the available skills, with every "
+                            "3D point written directly in metres in the acting arm's base frame.")
+)
+
+
+def camera_description(meta: dict, table_z_world: float) -> str:
+    """Plain-text camera + table description in each arm's base frame (l3d.frames transforms; no depth)."""
+    import numpy as np
+    from l3d import frames as F
+    K = np.asarray(meta["K"], float)
+    c2w = np.asarray(meta["cam_to_world"], float)
+    W, H = meta.get("image_size", [None, None])
+    lines = [f"Image: {W}x{H} px. Pinhole intrinsics: fx={K[0, 0]:.1f}, fy={K[1, 1]:.1f}, cx={K[0, 2]:.1f}, cy={K[1, 2]:.1f} "
+             "(pixel u to the right, v downward; camera looks along its +z axis)."]
+    for arm in ARMS:
+        T_wb = F.inv_T(np.asarray(meta["world_to_base"][arm], float))   # base pose in world
+        pos = F.world_to_base_points(c2w[:3, 3], T_wb)
+        ax = [F.world_to_base_dirs(c2w[:3, i], T_wb) for i in range(3)]
+        up_b = F.world_to_base_dirs(np.array([0.0, 0.0, 1.0]), T_wb)
+        zt = float(F.world_to_base_points(np.array([0.0, 0.0, table_z_world]), T_wb)[2])
+        f = lambda v: "[" + ", ".join(f"{x:+.3f}" for x in v) + "]"
+        lines.append(
+            f"{arm} arm base frame (metres; x,y,z axes of the base): camera position {f(pos)}; camera optical axis "
+            f"(viewing direction) {f(ax[2])}; image-right direction {f(ax[0])}; image-down direction {f(ax[1])}; "
+            f"world-up direction {f(up_b)}; the table surface is the horizontal plane z = {zt:+.3f}.")
+    return "\n".join(lines)
+
+
+def nolift_prompt(instruction: str, skills: Sequence[str], cam_text: str) -> str:
+    sk = "\n".join(f'- "{s}": {SKILL_DOCS[s]}' for s in skills)
+    ap = "\n".join(f'- "{a}": {APPROACH_DOCS[a]}' for a in APPROACH_OPTIONS)
+    return f"""Task instruction: {instruction}
+
+Camera (you do NOT get a depth image; use the geometry below to turn what you see into 3D numbers):
+{cam_text}
+
+Available skills:
+{sk}
+
+Approach options:
+{ap}
+
+Write the plan as an ordered list of events. Each event is an object with keys:
+  "skill": one of {list(skills)}
+  "arm": "left" or "right" (the robot arm that acts; pick the arm closest to the object, robot's left = image right)
+  "object": short noun phrase naming the object this event acts on
+  "part": the part of the object to contact (e.g. "handle", "body", "top button")
+  "approach": one of {list(APPROACH_OPTIONS)}
+  "contact_points": for grasp/press: a list of 1 point [x,y,z], or 2 points when two fingers must land on opposite sides of a thin part. For place/move: [] (the held object's grasp point is reused)
+  "target_point": for place/move: [x,y,z] where the held object should end up; otherwise null
+All coordinates are in metres in the base frame of the arm named in "arm" (use that arm's camera description above).
+Use as few events as needed (typically 1-4). A pick-and-place is a grasp event followed by a place event with the same arm.
+Output exactly: {{"events":[...]}}"""
+
+
+def _pt3(v, name):
+    if not isinstance(v, (list, tuple)) or len(v) != 3:
+        raise ValueError(f"{name} must be [x,y,z], got {v!r}")
+    return [float(x) for x in v]
+
+
+def parse_nolift(text: str, skills: Sequence[str] = SKILLS) -> List[dict]:
+    """Event dicts with 3D points. Raises ValueError if nothing usable (validation of geometry is done by
+    ContactEvent in l3d.vlm.arms)."""
+    t = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    m = re.search(r"\{.*\}", t, flags=re.S)
+    if not m:
+        raise ValueError("no JSON in nolift output")
+    d = json.loads(m.group(0))
+    evs = d["events"] if isinstance(d, dict) else d
+    out = []
+    for e in evs:
+        if e.get("skill") not in skills:
+            raise ValueError(f"bad skill {e.get('skill')}")
+        if e.get("arm") not in ARMS:
+            raise ValueError(f"bad arm {e.get('arm')}")
+        ap = e.get("approach") or ("surface_normal" if e["skill"] == "press" else "from_above")
+        if ap not in APPROACH_OPTIONS:
+            ap = "from_above"
+        cps = [_pt3(p, "contact_point") for p in (e.get("contact_points") or [])]
+        tp = _pt3(e["target_point"], "target_point") if e.get("target_point") else None
+        out.append(dict(skill=e["skill"], arm=e["arm"], object=str(e.get("object") or ""),
+                        part=str(e.get("part") or "body"), approach=ap, contact_points=cps, target_point=tp))
+    if not out:
+        raise ValueError("empty plan")
+    return out

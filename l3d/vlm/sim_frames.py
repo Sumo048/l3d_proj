@@ -54,7 +54,7 @@ def write_frame(d: str, rgb: np.ndarray, depth_m: np.ndarray, K, cam_to_world, w
     os.makedirs(tmp)
     Image.fromarray(rgb).save(os.path.join(tmp, "rgb.png"))
     np.save(os.path.join(tmp, "depth.npy"), np.asarray(depth_m, np.float32))
-    meta = dict(version=1, task=task, level=int(level.lstrip("L")), seed=int(seed), instruction=instruction,
+    meta = dict(version=1, task=task, level=(int(level[1:]) if level[1:].isdigit() else level), seed=int(seed), instruction=instruction,
                 instruction_source=instruction_source, image_size=[int(W), int(H)],
                 K=np.asarray(K, float).tolist(), cam_to_world=np.asarray(cam_to_world, float).tolist(),
                 world_to_base={a: np.asarray(T, float).tolist() for a, T in world_to_base.items()})
