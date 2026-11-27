@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## E1 L0 interim + G1 risk (2026-11-27 ~12:40, A100 worker 24626542)
+- Interim screening (success/valid): expert high everywhere (beat_block_hammer 15/20 lowest). P = expert on click_bell 7/7, place_container_plate, place_empty_cup 9/9, place_object_stand 5/5; P 0/4 move_can_pot, 0/4 place_shoe (P limitation, to diagnose). L-blind 0/4 so far; H with oracle events (final L-geom) 0/2 in the demo.
+- Many invalid seeds (instance-level draws, unstable scenes): pick_diverse_bottles 5 valid of 20. Top-up seeds needed so every cell has 20 valid.
+- **debug_policy_replay (L-geom, train seeds 0–1 of place_empty_cup, place_object_stand):** live proprio == recorded (diff 0.0). Wrist cloud valid on 98% of training frames (only frame 0 empty: no active event yet) → not the cause. Closed loop: gripper timing tracks the expert and the event pointer advances, but joint distance to the expert trajectory grows to 1–3 rad (14-joint L2) within a few chunks → compounding error, model quality. Candidates: early stopping on noise loss (both stopped at 31k), n_obs_steps = 1 (no velocity), 10 DDIM steps (RoboTwin DP: 3 obs steps, 100 inference steps).
+- If G1 fails on the full L0 units: one fallback retrain (brief §7): early stop on val action error, n_obs_steps 2, keep everything else.
+
 ## Final models trained; E1 L0 queued (2026-11-27 ~01:00)
 - DeltaAI worker 3683641 (2 GH200, 16.7 min, ~1.1 SU): train/lblind/s0 early stop 31k steps, best val 0.0102 (train action MSE 0.0025); train/lgeom/s0 early stop 31k, best val 0.0087 (0.0016). Checkpoints: $L3D_DATA/ckpt/{lblind_s0,lgeom_s0}/best.pt.
 - Queued 50 units eval/e1/L0/<ex>/<task> (E, P, L-blind, L-geom, H × 10 train tasks; 20 seeds, click_bell 50; oracle; out results/eval/e1_L0/). Oracle-plan demo switched to the final L-geom.
