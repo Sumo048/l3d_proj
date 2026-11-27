@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Reactive VLM (user request 2026-11-26 ~16:45) — extension of the brief
+- User: the VLM should see subsequent frames so the system is reactive. Brief §5 says plan once from the first frame; one-shot stays as E2's baseline, and reactive re-planning is an added arm on the same seeds.
+- Design: tool-calling controller (look, point, lift, surface_normal, execute_skill [H/P/L for one event], optional check_success (oracle, off by default, logged), done). The reasoner sees the current frame at each turn; budget 12 turns. Models and simulator must share one job, so the VLM runs on Delta 4-GPU nodes (reasoner GPU0, pointer GPU1, sim GPU2–3) via the x86 env $L3D_DATA/envs/vlm (never run on GPU).
+- ETA: code + CPU tests ~Nov 27; first GPU run + GIF ~Nov 28 (Delta queue); reactive vs one-shot numbers ~Dec 1–3.
+- Baselines (for the report): expert (ceiling); oracle contact events per executor (spec upper bound); P open-loop planner (classical); VLM + P (closest prior work: MAESTRO / Embodied-R1 style); L-blind, field ablation, noise sweep; RoboTwin's published DP Easy/Hard (RGB reference, not retrained); for reactive: the same system planning once.
+
 ## Labels done (except one task) → final training started (2026-11-26 16:30)
 - A100 interactive worker 24513899 (15:16–16:16) finished labels for pick_diverse_bottles, move_can_pot, place_bread_basket, click_bell, press_stapler and beat_block_hammer s0. Totals in train_cache: 9 tasks with 56–60 episodes, **beat_block_hammer 20** (s1, s2 pending; one attempt used each when killed to make room for the demo).
 - **Deviation (decision 2026-11-26):** train the final models now with beat_block_hammer at 20 episodes instead of waiting another Delta queue wait for its last 40; the two hammer units stay queued but will not feed these models (train once, no reruns). convert/L0 run on the login node (555 episodes total) and marked done; its deps on the two hammer units dropped.
