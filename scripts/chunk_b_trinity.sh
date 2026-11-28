@@ -20,15 +20,15 @@ exname() { case $1 in lblind) echo L-blind;; lgeom) echo L-geom;; esac; }
 
 # Write one job script per line of "<name>\t<cmd>" on stdin; run NPAR at a time, GPUs round robin.
 run_jobs() {
-  local stage=$1 i=0 name cmd; rm -f "$JOBS/$stage"_*.sh
+  local stage=$1 i=0 name cmd jd; jd=$(mktemp -d "$JOBS/$stage.XXXX")   # own dir per call: concurrent calls must not run each other's jobs
   while IFS=$'\t' read -r name cmd; do
     g=${GPUS[$((i % ${#GPUS[@]}))]}; i=$((i+1))
     printf '#!/bin/bash\nexport CUDA_VISIBLE_DEVICES=%s\ncd %q\n{ echo "=== %s gpu=%s start=$(date -Is)"; %s; echo "=== rc=$? end=$(date -Is)"; } >> %q 2>&1\n' \
-      "$g" "$PWD" "$name" "$g" "$cmd" "$LOG/$stage/$name.log" > "$JOBS/${stage}_$(printf %03d $i)_$name.sh"   # index keeps submit order
+      "$g" "$PWD" "$name" "$g" "$cmd" "$LOG/$stage/$name.log" > "$jd/$(printf %03d $i)_$name.sh"   # index keeps submit order
   done
   mkdir -p "$LOG/$stage"
   echo "=== $stage: $i jobs, npar=$NPAR, gpus=${GPUS[*]}, start $(date -Is)"
-  ls "$JOBS/$stage"_*.sh | xargs -P "$NPAR" -n 1 bash
+  ls "$jd"/*.sh | xargs -P "$NPAR" -n 1 bash
   echo "=== $stage: end $(date -Is) STAGE_DONE"
 }
 
