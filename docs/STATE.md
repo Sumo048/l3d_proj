@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## H200 worker 24542814 (2026-11-28 02:29): cuRobo/Warp kernel-compile race, fixed
+- First sim run on H200: 16 parallel processes compiled cuRobo's Warp kernels into one shared cache (~/.cache/warp); a deleted .pch broke compilation, the planner never initialised ('Robot' has no attribute 'left_planner'), every seed failed, and sim_frames still exited 0 → 4 frame units marked done with no frames.
+- Fixes: per-unit WARP_CACHE_PATH ($L3D_DATA/cache/warp/<host>/<unit>) prefixed on all pending render units; sim_frames exits 1 if any seed FAILED; falsely-done units reset; running sim processes on the node restarted. After the fix frames write normally on H200 (SAPIEN renders on H200 too).
+- Data hygiene: removed 12 crash rows (errors containing left_planner / CUDA kernel build) from e1_L0/H_place_shoe (9) and e1_L0/P_pick_diverse_bottles (3); backups *.bak_20261128; P_pick_diverse_bottles unit reset to re-run those seeds.
+- TODO: add WARP_CACHE_PATH per unit inside scripts/worker.py so future units get it without a prefix.
+
 ## Decision 2026-11-27 21:00: run the VLM comparison ladder with P now (user)
 - Learned skills debugged in parallel (v2 retrain queued on DeltaAI 3687818); if fixed they become an extra rung.
 - Units (scripts/make_e2_units.py → manifest/e2_ladder_units.jsonl, 42): frames/e2/<task>/L0 (E1 L0 eval seeds, paired), vlm/e2/L0/g0,g1 (DeltaAI, arms full/nolift/2d, 5 tasks each), eval/e2/L0/P/<arm>/<task>. Manifest reordered: E2 frames first, E1 learned leftovers last.
