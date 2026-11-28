@@ -24,7 +24,7 @@ run_jobs() {
   while IFS=$'\t' read -r name cmd; do
     g=${GPUS[$((i % ${#GPUS[@]}))]}; i=$((i+1))
     printf '#!/bin/bash\nexport CUDA_VISIBLE_DEVICES=%s\ncd %q\n{ echo "=== %s gpu=%s start=$(date -Is)"; %s; echo "=== rc=$? end=$(date -Is)"; } >> %q 2>&1\n' \
-      "$g" "$PWD" "$name" "$g" "$cmd" "$LOG/$stage/$name.log" > "$JOBS/${stage}_$name.sh"
+      "$g" "$PWD" "$name" "$g" "$cmd" "$LOG/$stage/$name.log" > "$JOBS/${stage}_$(printf %03d $i)_$name.sh"   # index keeps submit order
   done
   mkdir -p "$LOG/$stage"
   echo "=== $stage: $i jobs, npar=$NPAR, gpus=${GPUS[*]}, start $(date -Is)"
