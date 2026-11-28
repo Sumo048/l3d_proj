@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Queue state 2026-11-28 08:15 + hedge
+- DeltaAI worker 3687818 pending ~19 h, 20 ahead on ghx4-interactive; DeltaAI batch estimated 2026-12-06. Delta: 5 workers pending.
+- All E2 first frames are written (valid seeds per task: 5–27, matching E1). debug/g1_inference failed (killed during the H200 fix; superseded by the v2 retrain).
+- Hedge: slurm/delta/vlm_arms_delta.sh (x86 vLLM env, GPU preflight exits 3 on failure) as units vlm/e2x/L0/g0,g1 on Delta workers; the 30 P-rollout units now depend on the x86 units. If DeltaAI's vlm/e2/L0/g* finish first, mark vlm/e2x/* done by hand.
+
 ## H200 worker 24542814 (2026-11-28 02:29): cuRobo/Warp kernel-compile race, fixed
 - First sim run on H200: 16 parallel processes compiled cuRobo's Warp kernels into one shared cache (~/.cache/warp); a deleted .pch broke compilation, the planner never initialised ('Robot' has no attribute 'left_planner'), every seed failed, and sim_frames still exited 0 → 4 frame units marked done with no frames.
 - Fixes: per-unit WARP_CACHE_PATH ($L3D_DATA/cache/warp/<host>/<unit>) prefixed on all pending render units; sim_frames exits 1 if any seed FAILED; falsely-done units reset; running sim processes on the node restarted. After the fix frames write normally on H200 (SAPIEN renders on H200 too).
