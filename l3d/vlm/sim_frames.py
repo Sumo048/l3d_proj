@@ -79,13 +79,14 @@ def head_rgb_depth(env):
     return rgb, depth, K, T_wc
 
 
-def run(task: str, level: str, seeds, out: str, log=print) -> int:
+def run(task: str, level: str, seeds, out: str, log=print):
     from l3d.eval import rollout as R
     todo = [i for i in seeds if not frame_done(os.path.join(out, frame_id(level, i)))]
     log(f"{task} {level}: {len(seeds) - len(todo)} done, {len(todo)} to write -> {out}")
     if not todo:
-        return 0
+        return 0, 0
     os.makedirs(out, exist_ok=True)
+    failed = 0
     instr = task_description(task)
     env = R.make_task_env(task)
     args = R.build_env_args(task, level, {}, camera=True)
@@ -109,12 +110,13 @@ def run(task: str, level: str, seeds, out: str, log=print) -> int:
             log(f"  s{i}: skipped (unstable scene: {e})")
         except Exception as e:  # noqa: BLE001
             log(f"  s{i}: FAILED {type(e).__name__}: {e}")
+            failed += 1
         finally:
             try:
                 env.close_env()
             except Exception:
                 pass
-    return n
+    return n, failed
 
 
 def main(argv=None):
@@ -125,9 +127,11 @@ def main(argv=None):
     ap.add_argument("--seeds", default="0:20")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    run(a.task, a.level, parse_seeds(a.seeds), a.out)
+    n, failed = run(a.task, a.level, parse_seeds(a.seeds), a.out)
     sys.stdout.flush()
-    os._exit(0)  # RoboTwin/SAPIEN teardown can deadlock; frames are already on disk
+    # exit non-zero when seeds FAILED (not skipped) so the work queue retries instead of marking the unit done
+    # (2026-11-28: a cuRobo kernel-compile race on H200 failed every seed while the unit still exited 0)
+    os._exit(1 if failed else 0)  # os._exit: RoboTwin/SAPIEN teardown can deadlock
 
 
 if __name__ == "__main__":
