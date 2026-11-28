@@ -5,7 +5,6 @@
 #   usage: bash scripts/b1_noise_sweep.sh <L0|L1> <task> <gpu>
 # Learned arms (L-blind, L-geom) are added with EXECUTORS="P L-blind L-geom" CKPT_LBLIND=... CKPT_LGEOM=...
 set -u
-unset LD_LIBRARY_PATH
 L=$1; T=$2; G=$3
 export L3D_DATA=${L3D_DATA:?set L3D_DATA}
 export CUDA_VISIBLE_DEVICES=$G PYTHONPATH=$PWD
