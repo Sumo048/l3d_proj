@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## G1 inference test + full L-geom L0 (2026-11-27 20:45, A40 worker 24596708)
+- L-geom (v1) at L0 on oracle events, 10 train tasks: **1/148** valid episodes. L-blind 7/128. Expert 80–100%; P ≈ expert on 4 tasks.
+- debug/g1_inference: L-geom with n_act 4 (DDIM 10): 0/30 on place_object_stand, place_empty_cup, click_bell. DDIM-50 settings did not finish within the worker's hour.
+- Conclusion so far: systematic closed-loop failure of the learned executors not explained by observations (identical) or action execution (expert replay succeeds). v2 retrain (history + val-action early stop) queued on DeltaAI 3687818.
+- Decision pending with the user: run the VLM comparison ladder with P as executor now (recommended) vs fix skills first.
+
 ## Fallback retrain v2 started (2026-11-27)
 - Code: model.n_obs_steps (proprio history, stride = n_action_steps = 8 so training windows match runtime calls), train.early_stop_metric = val_action_mse (DDIM samples on 256 fixed val windows). Defaults unchanged; v1 checkpoints load bit-identically (tests 19/19).
 - configs/{lblind,lgeom}_v2.yaml = v1 + n_obs_steps 2 + val_action_mse early stop. Data: full labels (beat_block_hammer 60 after converting 40 more).
