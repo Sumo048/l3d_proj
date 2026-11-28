@@ -35,9 +35,16 @@ def load_rows(paths: Iterable[str]) -> List[dict]:
     return rows
 
 
+def _mseed(r: dict):
+    """Trained-model seed of a row: model_seed if present, else rollout's --model_tag (e.g. "s1"), else 0."""
+    if "model_seed" in r:
+        return str(r["model_seed"])
+    return str(r.get("model_tag") or 0)
+
+
 def episode_key(r: dict) -> Tuple:
     return (r["task"], r["level"], int(r["seed"]), r["executor"], float(r.get("noise_cm", 0)),
-            r.get("fields", "all"), r.get("plan_source", "oracle"), r.get("model_seed", 0))
+            r.get("fields", "all"), r.get("plan_source", "oracle"), _mseed(r))
 
 
 def dedup(rows: List[dict]) -> List[dict]:
@@ -127,7 +134,7 @@ def build_tables(rows: List[dict], group: Sequence[str] = ("level", "noise_cm", 
         cell = tuple(r.get(k, _DEFAULTS.get(k)) for k in gkeys)
         unit = (r["task"], r["level"], int(r["seed"]), float(r.get("noise_cm", 0)), r.get("fields", "all"),
                 r.get("plan_source", "oracle"))
-        cells[cell][r["executor"]][unit][r.get("model_seed", 0)] = float(bool(r["success"]))
+        cells[cell][r["executor"]][unit][_mseed(r)] = float(bool(r["success"]))
     rate_rows, diff_rows = [], []
     for cell, ex in sorted(cells.items(), key=lambda kv: str(kv[0])):
         info = {e: (sorted(units), sorted({m for u in units.values() for m in u}), units)

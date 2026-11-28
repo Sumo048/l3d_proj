@@ -124,7 +124,10 @@ def main():
     ap.add_argument("--batch-size", type=int, default=None, help="override batch size in smoke/overfit (default 32)")
     ap.add_argument("--workers", type=int, default=None, help="override dataloader workers in smoke/overfit (default 0)")
     ap.add_argument("--out-dir", default=None, help="override cfg out_dir (e.g. per-seed checkpoint dir)")
+    ap.add_argument("--seed", type=int, default=None, help="torch/numpy seed for init + batch order (default: unseeded, as before)")
     a = ap.parse_args()
+    if a.seed is not None:
+        torch.manual_seed(a.seed); np.random.seed(a.seed)
     cfg = yaml.safe_load(open(a.cfg))
     cfg["data_dir"] = os.path.expandvars(cfg["data_dir"]); cfg["out_dir"] = os.path.expandvars(a.out_dir or cfg["out_dir"])
     logf = open(os.path.join(L3D, "logs", "trackB", f"train_{cfg['name']}{'_smoke' if a.smoke else ''}.log"), "a")

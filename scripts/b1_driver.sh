@@ -5,7 +5,7 @@
 set -u
 GPUS=(${GPUS:-0})
 NPAR=${NPAR:-4}
-LOG=$L3D_DATA/logs/b1; mkdir -p "$LOG"
+LOG=${B1_LOG:-$L3D_DATA/logs/b1}; mkdir -p "$LOG"
 TASKS_L0="click_bell pick_diverse_bottles place_empty_cup place_container_plate place_object_stand place_shoe move_can_pot place_bread_basket press_stapler beat_block_hammer"
 TASKS_L1="click_bell pick_diverse_bottles place_container_plate place_object_stand place_shoe move_can_pot place_bread_basket press_stapler"
 i=0; jobs_txt=""
