@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Decision 2026-11-27 21:00: run the VLM comparison ladder with P now (user)
+- Learned skills debugged in parallel (v2 retrain queued on DeltaAI 3687818); if fixed they become an extra rung.
+- Units (scripts/make_e2_units.py → manifest/e2_ladder_units.jsonl, 42): frames/e2/<task>/L0 (E1 L0 eval seeds, paired), vlm/e2/L0/g0,g1 (DeltaAI, arms full/nolift/2d, 5 tasks each), eval/e2/L0/P/<arm>/<task>. Manifest reordered: E2 frames first, E1 learned leftovers last.
+- A40 interactive worker submitted (other project's 24718767 saved + cancelled).
+
 ## G1 inference test + full L-geom L0 (2026-11-27 20:45, A40 worker 24596708)
 - L-geom (v1) at L0 on oracle events, 10 train tasks: **1/148** valid episodes. L-blind 7/128. Expert 80–100%; P ≈ expert on 4 tasks.
 - debug/g1_inference: L-geom with n_act 4 (DDIM 10): 0/30 on place_object_stand, place_empty_cup, click_bell. DDIM-50 settings did not finish within the worker's hour.
