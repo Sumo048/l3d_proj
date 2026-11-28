@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## VLM planning on Delta works (2026-11-28 15:00–16:00, A100 worker 24692419)
+- First vLLM run on Delta x86: preflight ok (vLLM 0.32.0, torch 2.13+cu130, A100-SXM4-40GB); Qwen3.6-27B-FP8 reasoner ready after 692 s (weights from /work/hdd). Units hit the 1 h limit and were released (no attempt used).
+- Reasoner raw outputs cached: full arm 157/160 frames (beat_block_hammer 13/20), nolift all but beat_block_hammer 0/20 and place_shoe 3/17. Pointer stage not started.
+- Next A100 interactive worker 24734639 (other project's 24734515 saved + cancelled). DeltaAI 3687818 now 10 ahead.
+
 ## Queue state 2026-11-28 08:15 + hedge
 - DeltaAI worker 3687818 pending ~19 h, 20 ahead on ghx4-interactive; DeltaAI batch estimated 2026-12-06. Delta: 5 workers pending.
 - All E2 first frames are written (valid seeds per task: 5–27, matching E1). debug/g1_inference failed (killed during the H200 fix; superseded by the v2 retrain).
