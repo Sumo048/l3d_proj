@@ -87,6 +87,14 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## Chunk B on trinity (lucky, branch exp/b-lucky, 2026-11-29)
+- Ran on the CMU trinity cluster only, independent of the Delta/DeltaAI runs (user decision 2026-11-28). Labels regenerated there (600 L0 units, 20 eps/task). v2 configs (n_obs_steps 2, early stop on val action MSE) trained for L-blind and L-geom, seeds 0-2 (`l3d.train --seed`; best val action MSE ~0.0013-0.0016).
+- Label check on the trinity labels: 8/10 tasks pass. pick_diverse_bottles 0/20 and place_bread_basket 11/20 fail the checker's arm heuristic on dual-arm episodes; their contact-distance medians are 0.3-0.6 mm, so the contacts themselves look right.
+- Incident 2026-11-28: the first B1 learned run packed 9 rollouts per GPU on GPUs shared with another user. It hit CUDA OOM, cuRobo planner init failed, and rows were written valid=True, success=False. All 36 files were set aside (not used). The rerun sizes slots at 5.6 GB per rollout and uses `scripts/drop_infra_rows.py`: 0 infra rows.
+- aggregate fix: the trained-model seed is read from rollout's `model_tag`; it read `model_seed`, which rollout never writes, so seeds would have merged.
+- **G1 (L0, 0 cm, oracle events, 20-episode screening, pooled over tasks): L-geom v2 81/150 = 54%, PASS; L-blind v2 51/150 = 34%, fail.** The mean of per-task rates for L-geom is 49.9% (borderline). P is 65% on the same units. Best learned executor = L-geom.
+- **B1 (results/eval/b1/), L0, 147 units valid at every noise level, success % at 0 / 0.5 / 1 / 2 / 4 cm:** P 65 / 63 / 64 / 60 / 40; L-geom 54 / 51 / 50 / 44 / 36; L-blind 34 / 34 / 37 / 37 / 25. Paired change at 4 cm: P -25 pp, L-geom -18 pp, L-blind -9 pp.
+- **H2 not supported.** L-geom degrades faster than L-blind (difference of changes 7.5 pp [1.4, 14.3] at 1 cm, 13.6 [6.8, 20.4] at 2 cm). Against P, no CI excludes 0 (at 4 cm, 6.8 [-4.1, 18.4] in L-geom's favour). L-blind's flat curve is partly a floor effect (34% at 0 cm). L1 (47 units, 8 tasks) shows the same ordering, with no difference significant.
 ## H with v2 L-geom (2026-11-29, A40 24741599): 64/149 = 43%, best learned executor so far
 - Oracle, L0, same seeds. click_bell 26/27, press_stapler 13/13, beat_block_hammer 11/17, place_empty_cup 6/18, move_can_pot 3/15, place_shoe 3/17, place_container_plate 1/12, place_object_stand 1/15, place_bread_basket 0/11, pick_diverse_bottles 0/4. (L-geom v2 alone 40/149; P ~ expert on the tasks it handles.)
 - Planner-placed starts help the learned skill a lot on hammer/cup/press; still below G1's 50%.
@@ -247,7 +255,7 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - Artifact: https://claude.ai/artifact/CvqfDhkAvhycPMPQKVn89A (source debug/artifact/l3d_status.html, GIF scripts scripts/make_status_gifs_vlm.py, make_mock_ckpt.py, make_policy_gif.py). Republish the same file path to update.
 
 ## Gates
-- G1: not reached. G2: not reached.
+- G1 (trinity v2 models, 2026-11-29): L-geom 54% pooled at L0 = pass; L-blind 34% = fail. G2: not reached.
 
 ## Spend log
 | date | job | partition | SU / CPU-h | purpose |
