@@ -87,6 +87,13 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## VLM plans complete; first E2 P run invalid (setup bug) (2026-11-29, A100 24760613)
+- Sampler fix worked: pointer pass done in 793 s. All plans written: full / nolift / 2d × 160 frames (10 tasks).
+- The 12 E2 P units that ran in the same hour scored 0/55 per arm, but it was an infrastructure bug: episode 0 of every file hit the 300 s wall limit during env setup (fresh per-unit cuRobo/Warp compile, ~10 sims compiling at once), leaving env.robot half-built (no right_planner); every later episode crashed in 0.1 s and was counted as a VALID failure.
+- Fix (l3d/eval/rollout.py, tests/test_rollout_setup.py): setup has its own limit (1800 s) and the episode limit starts after setup; any error/timeout before setup completes → valid=False, env_broken=True, and the caller rebuilds the env.
+- Audit of all result files: 41 E1 rows had the same setup timeout as their first episode (later episodes fine) counted as valid failures → relabelled invalid (backups *.bak_20261129). Corrected L0 oracle totals: P 92/145 = 63%, L-blind v1 8/146, L-geom v1 1/138, H v1 26/136; L-blind v2 47/143 = 33%, L-geom v2 40/139 = 29%, H v2 64/141 = 45%. v2 vs v1 paired: +28 pts each (CIs [+20,+36], [+21,+36]). G1 still fails.
+- The 12 broken E2 files moved to results/eval/e2_L0/broken_setup_20261129/; units reset. 32 units ready (30 E2 P + 2 left over).
+
 ## H with v2 L-geom (2026-11-29, A40 24741599): 64/149 = 43%, best learned executor so far
 - Oracle, L0, same seeds. click_bell 26/27, press_stapler 13/13, beat_block_hammer 11/17, place_empty_cup 6/18, move_can_pot 3/15, place_shoe 3/17, place_container_plate 1/12, place_object_stand 1/15, place_bread_basket 0/11, pick_diverse_bottles 0/4. (L-geom v2 alone 40/149; P ~ expert on the tasks it handles.)
 - Planner-placed starts help the learned skill a lot on hammer/cup/press; still below G1's 50%.
