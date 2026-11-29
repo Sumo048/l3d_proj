@@ -87,6 +87,10 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## v2 models trained (DeltaAI 3687818, 2026-11-29 01:38–02:11, ~1.1 SU)
+- lblind_v2: early stop 66k steps, best val_action_mse 0.00047 (train action MSE 0.0027). lgeom_v2: 67k steps, best val_action_mse 0.00035 (0.0015). Ran ~2× longer than v1 before stopping.
+- Queued G1 re-test: eval/e1v2/L0/{L-geom,L-blind}/<task> (20 units, oracle, L0, same seeds as v1, out results/eval/e1_L0_v2/), placed right after the x86 VLM planning units.
+
 ## VLM planning attempt 2 failed: port collision (2026-11-28 21:58–22:58, A40 worker 24718798)
 - Reasoner stage finished for every frame (full + nolift prompts cached for all 160 frames). Pointer stage failed: the two planning units ran on one node with fixed ports 8100/8101; the pointer servers collided ("server pointer timeout"). A second latent bug: the GPU-memory wait read the node's first GPU (nvidia-smi | head -1), not the unit's own.
 - Fixes in both launchers (Delta and DeltaAI): ports 8100 + 20·GPU index; nvidia-smi -i $GPU0; skip the reasoner server when all reasoner outputs are cached (saves ~10 min/unit). vlm/e2x/L0/g0,g1 reset (max_attempts 2). Next A40 interactive worker submitted.
