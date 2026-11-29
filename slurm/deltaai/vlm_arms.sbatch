@@ -47,6 +47,9 @@ fi
 for d in "${FD[@]}"; do [ -n "$(ls $d 2>/dev/null)" ] || { echo "no first frames in $d: run scripts/demo_gpu.sh frames (or l3d.vlm.sim_frames) on a GPU node first"; exit 1; }; done
 mkdir -p $L3D_DATA/cache/vlm_plans $LOG
 OUTF() { echo $L3D_DATA/cache/vlm_plans/$1.jsonl; }   # the arm suffix (_nolift/_2d) is added by l3d.vlm.plan --arm
+# per-unit ports: several planning units can share one node (2026-11-28: two units on fixed ports 8100/8101 collided)
+GPU0=$(echo "${CUDA_VISIBLE_DEVICES:-0}" | cut -d, -f1)
+RPORT=$((8100 + 20 * GPU0)); PPORT=$((RPORT + 1))
 SRV=""
 trap '[ -n "$SRV" ] && kill -KILL -- -$SRV 2>/dev/null || true' EXIT
 # start_srv <model> <port>: returns only when ready; fails if it dies or takes > 20 min
@@ -66,26 +69,38 @@ stop_srv() {
   kill -KILL -- -$SRV 2>/dev/null || true
   wait $SRV 2>/dev/null || true; SRV=""
   for i in $(seq 1 24); do   # wait until the GPU memory is really free before the next server
-    [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2000 ] && return 0; sleep 5
+    [ "$(nvidia-smi -i $GPU0 --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2000 ] && return 0; sleep 5
   done
   echo "GPU memory not freed"; nvidia-smi; exit 1
 }
 
 date; hostname; uname -m; nvidia-smi --query-gpu=name,memory.total --format=csv
 $PY -c "import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)"
+reasoner_needed() {  # 0 (true) if any frame lacks a cached reasoner output for the full or the nolift prompt
+  for i in "${!FD[@]}"; do
+    nf=$(ls -d ${FD[$i]}/*/ 2>/dev/null | wc -l)
+    for raw in "$(OUTF ${PN[$i]}).raw" "$L3D_DATA/cache/vlm_plans/${PN[$i]}_nolift.jsonl.raw"; do
+      nr=$(ls "$raw" 2>/dev/null | wc -l)
+      [ "$nr" -lt "$nf" ] && return 0
+    done
+  done
+  return 1
+}
 T0=$(date +%s)
-start_srv reasoner 8100; date; echo "reasoner ready after $(( $(date +%s)-T0 )) s"
+if reasoner_needed; then
+start_srv reasoner $RPORT; date; echo "reasoner ready after $(( $(date +%s)-T0 )) s"
 for i in "${!FD[@]}"; do
   # full-system reasoner prompt (also feeds the 2d arm) and the no-lift prompt (3D points written by the VLM)
-  $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:8100/v1 | tee $LOG/ai_arms_reasoner_${PN[$i]}.log
-  $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:8100/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
+  $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_reasoner_${PN[$i]}.log
+  $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
 done
 date; echo "reasoner stages done after $(( $(date +%s)-T0 )) s"
 stop_srv
+else echo "reasoner outputs all cached: skipping the reasoner server"; fi
 T1=$(date +%s)
-start_srv pointer 8101; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
+start_srv pointer $PPORT; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
 for i in "${!FD[@]}"; do
-  $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:8101/v1 | tee $LOG/ai_arms_pointer_${PN[$i]}.log
+  $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:$PPORT/v1 | tee $LOG/ai_arms_pointer_${PN[$i]}.log
 done
 date; echo "pointer stages done after $(( $(date +%s)-T1 )) s"
 stop_srv
