@@ -97,7 +97,10 @@ def main():
             gids = [free_gpu.pop(0) for _ in range(r["gpus"])]
             shared = None
             if r["gpus"] == 0 and r.get("render") and shared_load:
-                shared = min(shared_load, key=lambda g: shared_load[g])
+                # only GPUs not held exclusively by a running unit (2026-11-29: sims landed on vLLM's GPUs)
+                excl = {g for x in running.values() for g in x["gpus"]} | set(gids)
+                cand = [g for g in shared_load if g not in excl] or list(shared_load)
+                shared = min(cand, key=lambda g: shared_load[g])
                 shared_load[shared] += 1
                 gids = [shared]
             env = dict(os.environ, L3D_DATA=data, L3D_REPO=repo, L3D_UNIT_ID=u["id"],
