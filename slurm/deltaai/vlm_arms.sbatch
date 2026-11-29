@@ -50,6 +50,7 @@ OUTF() { echo $L3D_DATA/cache/vlm_plans/$1.jsonl; }   # the arm suffix (_nolift/
 # per-unit ports: several planning units can share one node (2026-11-28: two units on fixed ports 8100/8101 collided)
 GPU0=$(echo "${CUDA_VISIBLE_DEVICES:-0}" | cut -d, -f1)
 RPORT=$((8100 + 20 * GPU0)); PPORT=$((RPORT + 1))
+export VLLM_USE_FLASHINFER_SAMPLER=0  # avoid FlashInfer's JIT top-k/top-p sampler (needs ninja; died on A40 2026-11-29)
 SRV=""
 trap '[ -n "$SRV" ] && kill -KILL -- -$SRV 2>/dev/null || true' EXIT
 # start_srv <model> <port>: returns only when ready; fails if it dies or takes > 20 min

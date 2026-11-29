@@ -20,6 +20,12 @@ M=${L3D_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
 cd $M; export PYTHONPATH=$M HF_HUB_OFFLINE=1
 export L3D_VLM_ENV=${L3D_VLM_ENV:-$L3D_DATA/envs/vlm}
 PY=$L3D_VLM_ENV/bin/python
+export VLLM_USE_FLASHINFER_SAMPLER=0  # avoid FlashInfer's JIT top-k/top-p sampler (needs ninja; died on A40 2026-11-29)
+# vLLM JIT-compiles kernels on some GPUs (A40: sm_86) and needs ninja + nvcc on PATH (2026-11-29: pointer server died with
+# FileNotFoundError 'ninja' on A40; A100 did not need it)
+export PATH=$L3D_VLM_ENV/bin:$PATH
+command -v nvcc >/dev/null || module load cuda 2>/dev/null || true
+export CUDA_HOME=${CUDA_HOME:-$(dirname $(dirname $(command -v nvcc 2>/dev/null || echo /usr/local/cuda/bin/nvcc)))}
 export VLLM_CACHE_ROOT=$L3D_DATA/cache/delta/vllm FLASHINFER_WORKSPACE_BASE=$L3D_DATA/cache/delta/flashinfer
 export HF_HOME=$L3D_DATA/cache/delta/hf
 mkdir -p $VLLM_CACHE_ROOT $FLASHINFER_WORKSPACE_BASE $HF_HOME
