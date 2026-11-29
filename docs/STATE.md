@@ -87,6 +87,10 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## VLM planning attempt 2 failed: port collision (2026-11-28 21:58–22:58, A40 worker 24718798)
+- Reasoner stage finished for every frame (full + nolift prompts cached for all 160 frames). Pointer stage failed: the two planning units ran on one node with fixed ports 8100/8101; the pointer servers collided ("server pointer timeout"). A second latent bug: the GPU-memory wait read the node's first GPU (nvidia-smi | head -1), not the unit's own.
+- Fixes in both launchers (Delta and DeltaAI): ports 8100 + 20·GPU index; nvidia-smi -i $GPU0; skip the reasoner server when all reasoner outputs are cached (saves ~10 min/unit). vlm/e2x/L0/g0,g1 reset (max_attempts 2). Next A40 interactive worker submitted.
+
 ## VLM planning on Delta works (2026-11-28 15:00–16:00, A100 worker 24692419)
 - First vLLM run on Delta x86: preflight ok (vLLM 0.32.0, torch 2.13+cu130, A100-SXM4-40GB); Qwen3.6-27B-FP8 reasoner ready after 692 s (weights from /work/hdd). Units hit the 1 h limit and were released (no attempt used).
 - Reasoner raw outputs cached: full arm 157/160 frames (beat_block_hammer 13/20), nolift all but beat_block_hammer 0/20 and place_shoe 3/17. Pointer stage not started.
