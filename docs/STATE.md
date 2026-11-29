@@ -87,6 +87,11 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## A100 worker 24734639 (2026-11-29 08:52): two scheduling bugs, fixed
+- VLM planning units reserved 100 GB host memory each → the 200 GB worker had no memory left for the G1 units. Lowered to 40 GB.
+- Shared-GPU sim units were placed on GPUs held exclusively by the VLM units (vLLM reserves ~92% of an A100). Worker now avoids exclusive GPUs for shared units (tested locally: exclusive on GPU0, all 4 shared on GPU1).
+- This hour: the VLM units were stopped (both now failed 2/2, i.e. held) so the worker runs the v2 G1 re-test on all 4 GPUs. They are reset automatically when this worker ends.
+
 ## v2 models trained (DeltaAI 3687818, 2026-11-29 01:38–02:11, ~1.1 SU)
 - lblind_v2: early stop 66k steps, best val_action_mse 0.00047 (train action MSE 0.0027). lgeom_v2: 67k steps, best val_action_mse 0.00035 (0.0015). Ran ~2× longer than v1 before stopping.
 - Queued G1 re-test: eval/e1v2/L0/{L-geom,L-blind}/<task> (20 units, oracle, L0, same seeds as v1, out results/eval/e1_L0_v2/), placed right after the x86 VLM planning units.
