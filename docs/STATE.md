@@ -87,6 +87,12 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **gate/labels_ok opened 03:15** (evidence recorded in manifest). 30 label units ready.
 - New workers: 24513899 (A100 interactive, 4 GPU, 1 h; other project's lane 24513738 saved + cancelled), 24513909 (A100 preempt, 4 GPU, 4 h, est. 2026-11-26 12:45). Existing: 24484684/5 A40 preempt (est. 11-25 ~20:00), 24484160 A40 interactive test.
 
+## G1 re-test with v2 (2026-11-29, A100 24734639): big gain, gate still FAILS
+- Oracle events, L0, same seeds as v1. L-blind v2 47/149 = 32% (v1 8/147 paired: +27 pts, 95% CI [+20,+33]); L-geom v2 40/149 = 27% (v1 1/148: +26 pts, CI [+20,+34]). Expert ~88%.
+- Per task (blind / geom): click_bell 23/27, 24/27; press_stapler 8/13, 9/13; place_bread_basket 4/11, 1/11; place_object_stand 4/15, 1/15; move_can_pot 3/15, 0/15; beat_block_hammer 2/17, 1/17; pick_diverse_bottles 2/4, 0/4; place_container_plate 1/12, 2/12; place_empty_cup 0/18, 1/18; place_shoe 0/17, 1/17.
+- Reading: history + longer training fixed most of the closed-loop failure on press/click skills; grasp-and-place still mostly fails. G1 (<50% → stop) still fails. No geometry benefit (L-geom ≤ L-blind).
+- Per the user's decision the ladder continues with P. Also queued H (planner approach + v2 L-geom skill), 10 units, oracle L0, to see whether the learned skill works from a planner-placed start.
+
 ## A100 worker 24734639 (2026-11-29 08:52): two scheduling bugs, fixed
 - VLM planning units reserved 100 GB host memory each → the 200 GB worker had no memory left for the G1 units. Lowered to 40 GB.
 - Shared-GPU sim units were placed on GPUs held exclusively by the VLM units (vLLM reserves ~92% of an A100). Worker now avoids exclusive GPUs for shared units (tested locally: exclusive on GPU0, all 4 shared on GPU1).
