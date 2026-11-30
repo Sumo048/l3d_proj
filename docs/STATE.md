@@ -95,6 +95,13 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **For Lucky (chunk B):** best executor = **H with L-geom v2** (`--executor H --ckpt /work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lgeom_v2_s0/best.pt --model_tag v2_s0`). v2 checkpoints: `/work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lgeom_v2_s0/best.pt`, `/work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lblind_v2_s0/best.pt` (configs/lgeom_v2.yaml, configs/lblind_v2.yaml). Use l3d/eval/rollout.py at commit 78c5df1 or later (setup-failure fix). Also in the board's A1 summary.
 - Compute: l3d Delta GPU use ≈ 67 SU of the 100 granted (sacct, interactive ×2). Pending interactive workers shrunk to 2 GPUs (sim units only render) to keep the remaining E2/H/GIF work ≈ 10-15 SU. Ask before exceeding 100.
 
+## E2 L0 rollouts on VLM plans (2026-11-29 19:01–20:08 CST, A100 24774634, 2 GPUs): steps 2–3 nearly done
+- 39/40 units in one worker-hour; no setup failures (scan clean). Remaining: eval/e2/L0/H/full/beat_block_hammer + 3 GIF units (gif/e2/L0/P/<arm>), worker 24781001 (A100i, 2 GPU) + 24764740 (A40i) pending.
+- Success (valid episodes): P full 53/160 = 33%, P 2d 42/160 = 26%, P nolift 0/160; H full 47/140 = 34% (no hammer yet). P oracle 92/145 = 63%. Paired: full − 2d +6.9 pts [+2.5, +11.9]; full − nolift +33.1 [+26.2, +40.6].
+- Attribution (l3d/vlm/attribution.py; failed episodes): P/full spec 33, execution 46, not visible 14, unpaired 14; P/2d 42/47/15/14; P/nolift 82/47/17/14; H/full 14/53/14/12. 17/149 frames have an oracle contact/target outside the head image.
+- Note: "execution failure" means the oracle spec also fails on that seed (brief's definition), so nolift's 47 are not evidence its specs were fine (median error 47 cm).
+- Board: results C2, D1, D2 posted; C3 updated with attribution (commit cf33901).
+
 ## C3: 3D spec error by arm (2026-11-29 16:50 CST) + arm-convention deviation
 - l3d/vlm/spec_error.py → $L3D_DATA/results/c3/ and repo results/c3/. 149 L0 frames with oracle labels; skill-matched events; paired bootstrap over frames.
 - Contact-centre median: full 4.6 cm, 2d 7.7 cm, nolift 47.3 cm. Paired mean (other − full): 2d +3.1 cm [+2.7, +3.6]; nolift +42.2 cm [+40.2, +44.1]. Target: full 1.6 cm median (68% ≤ 2 cm), 2d 4.9, nolift 43.8. Spec fully within 2 cm: full 20%, 2d 0%, nolift 0%. Nolift error is a systematic forward-x (depth) underestimate ≈ −44 cm.

@@ -1,0 +1,58 @@
+{
+ "summary": {
+  "H/full": {
+   "n": 140,
+   "success": 47,
+   "rate": 0.3357142857142857,
+   "spec_failure": 14,
+   "execution_failure": 53,
+   "target_not_visible": 14,
+   "unpaired_failure": 12
+  },
+  "P/2d": {
+   "n": 160,
+   "success": 42,
+   "rate": 0.2625,
+   "spec_failure": 42,
+   "execution_failure": 47,
+   "target_not_visible": 15,
+   "unpaired_failure": 14
+  },
+  "P/full": {
+   "n": 160,
+   "success": 53,
+   "rate": 0.33125,
+   "spec_failure": 33,
+   "execution_failure": 46,
+   "target_not_visible": 14,
+   "unpaired_failure": 14
+  },
+  "P/nolift": {
+   "n": 160,
+   "success": 0,
+   "rate": 0.0,
+   "spec_failure": 82,
+   "execution_failure": 47,
+   "target_not_visible": 17,
+   "unpaired_failure": 14
+  }
+ },
+ "paired": {
+  "P: full - nolift": {
+   "n": 160,
+   "mean_diff": 0.33125,
+   "ci95": [
+    0.2625,
+    0.40625
+   ]
+  },
+  "P: full - 2d": {
+   "n": 160,
+   "mean_diff": 0.06875,
+   "ci95": [
+    0.025,
+    0.11875
+   ]
+  }
+ }
+}
