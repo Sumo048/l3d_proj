@@ -97,7 +97,7 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 
 ## Steps 2–4 GPU work complete (2026-11-29 20:04–20:42 CST, A100 24781001, 2 GPUs)
 - H/full beat_block_hammer done → H full final 48/160 = 30% (attribution: spec 24, execution 59, not visible 14, unpaired 15).
-- GIFs (P on arm-corrected VLM specs) at $L3D_DATA/results/gifs/e2/: place_empty_cup s14 full ✓ / 2d ✗ / nolift ✗; place_container_plate s5 2d ✓ / nolift ✗; beat_block_hammer s0 full ✗ (spec failure). Outcomes match the eval rows. NOT uploaded to the status page (user rule: ask before uploading outside cluster/repo).
+- GIFs (P on arm-corrected VLM specs) at $L3D_DATA/results/gifs/e2/: place_empty_cup s14 full ✓ / 2d ✗ / nolift ✗; place_container_plate s5 2d ✓ / nolift ✗; beat_block_hammer s0 full ✗ (spec failure). Outcomes match the eval rows. User approved upload (2026-11-29): on the status page (Robot demos + a new 'Does lifting to 3D…' panel on Results, version 8) and in the repo at results/gifs/e2/ (commit 928a2da, pushed to dev).
 - Manifest empty (186 done, 1 old failed debug unit). All pending l3d workers cancelled (no idle starts). l3d Delta GPU use ≈ 70 SU of 100 (sacct, interactive ×2).
 - Board: C2, D1, D2 (with H column), C3 (status done, attribution), E3 (GIF list) updated.
 - Remaining: step 5 report.md from Dec 2 morning (CPU only).
