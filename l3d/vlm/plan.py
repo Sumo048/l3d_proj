@@ -128,7 +128,9 @@ def assemble(fr: Frame, rawc: RawCache, depth_noise: float = 0.0, win: int = 5, 
     """Build the plan from cached raw outputs (no model calls, no oracle).
     mode "full": median depth lift. mode "2d": camera ray x table plane (depth.npy never touched; no surface normal)."""
     assert mode in ("full", "2d")
-    z_table = lift.table_height(fr.meta)
+    # the 2d arm always assumes the NOMINAL table height: at L2 the true height is randomised (+-3 cm) and reading
+    # it from the simulator would hand the flat-world baseline the information it is meant to lack (A3)
+    z_table = lift.DEFAULT_TABLE_Z
     m = fr.meta
     K = np.array(m["K"])
     c2w = np.array(m["cam_to_world"])
