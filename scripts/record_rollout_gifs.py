@@ -69,14 +69,23 @@ def main():
     ap.add_argument("--executors", default="E,P")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--wall_limit_s", type=int, default=240)
+    ap.add_argument("--plan_source", default="oracle", choices=["oracle", "vlm"])
+    ap.add_argument("--vlm_arm", default="full", choices=["full", "nolift", "2d"])
+    ap.add_argument("--vlm_plan_suffix", default="", help="plan name = <task>_L0<suffix>, e.g. _armfix")
+    ap.add_argument("--episodes", default="", help="task:seed,task:seed (overrides --tasks/--seed)")
+    ap.add_argument("--ckpt", default=None, help="learned skill checkpoint for H / L-* executors")
+    ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
     from l3d.eval import rollout as R
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(a.out, exist_ok=True)
+    eps = ([(e.split(":")[0], int(e.split(":")[1])) for e in a.episodes.split(",")] if a.episodes
+           else [(t, a.seed) for t in a.tasks.split(",")])
+    tag = "oracle" if a.plan_source == "oracle" else f"vlm-{a.vlm_arm}"
     for exname in a.executors.split(","):
-        ex = R.build_executor(exname, None, "cuda")
+        ex = R.build_executor(exname, a.ckpt, "cuda")
         flags = dict(getattr(ex, "obs_flags", {}))
-        for task in a.tasks.split(","):
-            path = os.path.join(OUT, f"{task}_{exname}_s{a.seed}.gif")
+        for task, seed in eps:
+            path = os.path.join(a.out, f"{task}_{exname}_{tag}_s{seed}.gif")
             if os.path.exists(path):
                 print("SKIP exists", path, flush=True)
                 continue
@@ -87,13 +96,17 @@ def main():
                 install_recorder()
                 _REC.update(env=env, sink=sink, n=0)
                 args = R.build_env_args(task, "L0", flags, camera=True)
-                row = R.run_episode(env, args, ex, task, "L0", R.SEED_BASE["L0"] + a.seed, "oracle", 0.0, "all",
-                                    a.seed, a.wall_limit_s)
+                row = R.run_episode(env, args, ex, task, "L0", R.SEED_BASE["L0"] + seed, a.plan_source, 0.0, "all",
+                                    seed, a.wall_limit_s, a.vlm_arm, False,
+                                    f"{task}_L0{a.vlm_plan_suffix}" if a.plan_source == "vlm" else None)
                 n = len(sink)
                 if n:
-                    label = "expert (RoboTwin scripted)" if exname == "E" else "planner P on oracle contact events"
+                    spec = ("oracle contact events" if a.plan_source == "oracle" else
+                            {"full": "VLM spec, pointer + depth lift", "nolift": "VLM spec, VLM writes 3D (no lift)",
+                             "2d": "VLM spec, pointer on table plane (2D only)"}[a.vlm_arm])
+                    label = "expert (RoboTwin scripted)" if exname == "E" else f"{exname} on {spec}"
                     save_gif(sink, path, f"{task} · {label}",
-                             f"seed {a.seed} · L0 · success={row.get('success')} · err={str(row.get('error'))[:40]}")
+                             f"seed {seed} · L0 · success={row.get('success')} · err={str(row.get('error'))[:40]}")
                 print(f"GIF {task} {exname} frames={n} success={row.get('success')} err={row.get('error')} "
                       f"wall={time.time() - t0:.0f}s -> {path if n else 'none'}", flush=True)
             except Exception as e:  # noqa: BLE001
