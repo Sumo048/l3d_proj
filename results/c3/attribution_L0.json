@@ -1,13 +1,13 @@
 {
  "summary": {
   "H/full": {
-   "n": 140,
-   "success": 47,
-   "rate": 0.3357142857142857,
-   "spec_failure": 14,
-   "execution_failure": 53,
+   "n": 160,
+   "success": 48,
+   "rate": 0.3,
+   "spec_failure": 24,
+   "execution_failure": 59,
    "target_not_visible": 14,
-   "unpaired_failure": 12
+   "unpaired_failure": 15
   },
   "P/2d": {
    "n": 160,

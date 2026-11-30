@@ -2,7 +2,7 @@
 
 | executor / arm | episodes | success | spec failure | execution failure | target not visible | unpaired |
 |---|---|---|---|---|---|---|
-| H/full | 140 | 47 (34%) | 14 | 53 | 14 | 12 |
+| H/full | 160 | 48 (30%) | 24 | 59 | 14 | 15 |
 | P/2d | 160 | 42 (26%) | 42 | 47 | 15 | 14 |
 | P/full | 160 | 53 (33%) | 33 | 46 | 14 | 14 |
 | P/nolift | 160 | 0 (0%) | 82 | 47 | 17 | 14 |

@@ -95,6 +95,13 @@ Budget: user granted **150 SU on bjmd-dtai-gh** (2026-11-24 ~17:30), separate fr
 - **For Lucky (chunk B):** best executor = **H with L-geom v2** (`--executor H --ckpt /work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lgeom_v2_s0/best.pt --model_tag v2_s0`). v2 checkpoints: `/work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lgeom_v2_s0/best.pt`, `/work/hdd/bjmd/sbhattacharya5/l3d/ckpt/lblind_v2_s0/best.pt` (configs/lgeom_v2.yaml, configs/lblind_v2.yaml). Use l3d/eval/rollout.py at commit 78c5df1 or later (setup-failure fix). Also in the board's A1 summary.
 - Compute: l3d Delta GPU use ≈ 67 SU of the 100 granted (sacct, interactive ×2). Pending interactive workers shrunk to 2 GPUs (sim units only render) to keep the remaining E2/H/GIF work ≈ 10-15 SU. Ask before exceeding 100.
 
+## Steps 2–4 GPU work complete (2026-11-29 20:04–20:42 CST, A100 24781001, 2 GPUs)
+- H/full beat_block_hammer done → H full final 48/160 = 30% (attribution: spec 24, execution 59, not visible 14, unpaired 15).
+- GIFs (P on arm-corrected VLM specs) at $L3D_DATA/results/gifs/e2/: place_empty_cup s14 full ✓ / 2d ✗ / nolift ✗; place_container_plate s5 2d ✓ / nolift ✗; beat_block_hammer s0 full ✗ (spec failure). Outcomes match the eval rows. NOT uploaded to the status page (user rule: ask before uploading outside cluster/repo).
+- Manifest empty (186 done, 1 old failed debug unit). All pending l3d workers cancelled (no idle starts). l3d Delta GPU use ≈ 70 SU of 100 (sacct, interactive ×2).
+- Board: C2, D1, D2 (with H column), C3 (status done, attribution), E3 (GIF list) updated.
+- Remaining: step 5 report.md from Dec 2 morning (CPU only).
+
 ## E2 L0 rollouts on VLM plans (2026-11-29 19:01–20:08 CST, A100 24774634, 2 GPUs): steps 2–3 nearly done
 - 39/40 units in one worker-hour; no setup failures (scan clean). Remaining: eval/e2/L0/H/full/beat_block_hammer + 3 GIF units (gif/e2/L0/P/<arm>), worker 24781001 (A100i, 2 GPU) + 24764740 (A40i) pending.
 - Success (valid episodes): P full 53/160 = 33%, P 2d 42/160 = 26%, P nolift 0/160; H full 47/140 = 34% (no hammer yet). P oracle 92/145 = 63%. Paired: full − 2d +6.9 pts [+2.5, +11.9]; full − nolift +33.1 [+26.2, +40.6].
