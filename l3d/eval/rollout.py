@@ -284,6 +284,12 @@ def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fie
             row["success"] = bool(env.eval_success or (env.plan_success and env.check_success()))
         except Exception as e:  # noqa: BLE001
             row["error"] = f"check_success:{type(e).__name__}:{e}"
+        from l3d.eval.success_detail import success_detail
+        det = success_detail(task, env)
+        if det is not None:
+            row["success_detail"] = det
+        if getattr(ex, "notes", None):
+            row["executor_notes"] = list(ex.notes)
         row["steps"] = steps if ex.name in ("P", "E") else int(env.take_action_cnt)
         row["sim_actions"] = int(getattr(env, "take_action_cnt", 0))
         if ex.error:
@@ -327,16 +333,18 @@ def load_valid_counts(path: str) -> Dict[Tuple, dict]:
     return rows
 
 
-def build_executor(name: str, ckpt: Optional[str], device: str):
+def build_executor(name: str, ckpt: Optional[str], device: str, p_robust: bool = False):
     from l3d.eval import executors as X
     if name == "P":
-        return X.PlannerExecutor()
+        return X.PlannerExecutor(robust=p_robust)
     if name == "E":
         return X.ExpertExecutor()
     if name in ("L-blind", "L-geom"):
         return X.LearnedExecutor(ckpt, device, variant=name.split("-")[1])
     if name == "H":
-        return X.HybridExecutor(ckpt, device)
+        h = X.HybridExecutor(ckpt, device)
+        h.p.robust = p_robust
+        return h
     raise ValueError(name)
 
 
@@ -390,6 +398,9 @@ def main(argv=None):
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--model_tag", default="", help="e.g. trained-seed id; part of the episode key")
+    ap.add_argument("--p_robust", action="store_true",
+                    help="planner fallbacks (A2): tilted approaches, shorter standoff, lower/yawed hover, "
+                         "unconstrained lower; appends 'p_robust' to the model tag")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--plan_source", default="oracle", choices=["oracle", "vlm"])
     ap.add_argument("--vlm_arm", default="full", choices=list(VLM_ARMS),
@@ -427,7 +438,9 @@ def main(argv=None):
     done = load_done(out)
     plabel = plan_label(a.plan_source, a.vlm_arm)
     rev = git_rev()
-    ex = build_executor(a.executor, a.ckpt, a.device)
+    if a.p_robust:
+        a.model_tag = (a.model_tag + "+" if a.model_tag else "") + "p_robust"
+    ex = build_executor(a.executor, a.ckpt, a.device, a.p_robust)
     flags = dict(getattr(ex, "obs_flags", {}))
     camera = bool(ex.needs_render) or not a.no_cameras  # cameras on for all executors (same sim config everywhere)
     base = SEED_BASE[a.level]

@@ -111,6 +111,19 @@ def _rot_from_axes(a_w: np.ndarray, c_w: Optional[np.ndarray], close_idx: int, r
     return np.stack([a, y, z], axis=1)
 
 
+def _axis_rot(axis, deg: float) -> np.ndarray:
+    """Rotation matrix about unit `axis` by `deg` degrees (Rodrigues)."""
+    k = _unit(axis)
+    t = math.radians(deg)
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K
+
+
+TILTS_DEG = (15.0, -15.0, 30.0, -30.0)
+HOVER_OFFSETS = (0.03, 0.0)
+HOVER_YAWS_DEG = (15.0, -15.0, 30.0, -30.0)
+
+
 class PlannerExecutor(Executor):
     """P: plan to a pre-contact pose `back` metres behind the contact along approach_dir (gripper
     x axis = approach, finger-closing axis from the two contact points when masked in, else the
@@ -121,7 +134,12 @@ class PlannerExecutor(Executor):
     needs_render = False
 
     def __init__(self, back: float = 0.07, lift: float = 0.08, retreat: float = 0.05, open_pos: float = 1.0,
-                 n_roll: int = 12, tcp_to_ee: float = 0.12, press_tcp_offset: float = 0.043):
+                 n_roll: int = 12, tcp_to_ee: float = 0.12, press_tcp_offset: float = 0.043, robust: bool = False):
+        # robust (A2, 2026-11-30): after the original candidates fail, also try approaches tilted about the closing
+        # axis and a shorter pre-contact standoff (grasp/press), lower hovers and small yaws about the held point
+        # (place/move), and an unconstrained / two-step lower. Each fallback used is logged in self.notes.
+        self.robust = robust
+        self.notes = []
         self.back, self.lift, self.retreat = back, lift, retreat
         self.press_tcp_offset = press_tcp_offset  # TCP-to-contact distance along approach when the fingers touch
         # 0.043 m measured from one press_stapler label (TCP 4.3 cm behind the contact at stroke end, 2026-11-25);
@@ -137,6 +155,7 @@ class PlannerExecutor(Executor):
             print(f"[P] reset: {len(plan)} events: " + "; ".join(
                 f"{e.skill}/{e.arm} n_cp={len(e.contact_points)} mask={e.mask}" for e in plan), flush=True)
         self.fr = FrameAdapter(env)
+        self.notes = []
         self._err = None
         self._finished = False
         self.held = {}  # arm -> dict(quat, grasp_centre_w, grasp_pose_w)
@@ -268,6 +287,22 @@ class PlannerExecutor(Executor):
             a_w = np.array([0.0, 0.0, -1.0])
         pre_pos = centre - (self.tcp_to_ee + self.back) * a_w
         quat = self._choose_quat(ev, a_w, c_w, pre_pos)
+        if quat is None and self.robust:
+            # tilt the approach about the closing axis (the fingers still close along the same line), and/or
+            # use a shorter standoff
+            axis = c_w if c_w is not None else _unit(np.cross(a_w, [0.0, 0.0, 1.0]) if abs(a_w[2]) < 0.9
+                                                     else np.cross(a_w, [1.0, 0.0, 0.0]))
+            for back in (self.back, 0.04):
+                for tilt in ((0.0,) if back != self.back else ()) + TILTS_DEG:
+                    a_t = _unit(_axis_rot(axis, tilt) @ a_w)
+                    pp = centre - (self.tcp_to_ee + back) * a_t
+                    q = self._choose_quat(ev, a_t, c_w, pp)
+                    if q is not None:
+                        a_w, pre_pos, quat = a_t, pp, q
+                        self.notes.append(f"grasp{k}:tilt{tilt:+.0f}:back{back:.2f}")
+                        break
+                if quat is not None:
+                    break
         if quat is None:
             self._err = f"plan_fail:no_feasible_orientation:{k}"
             return
@@ -339,6 +374,7 @@ class PlannerExecutor(Executor):
             a_w = np.array([0.0, 0, -1])
         z_up = np.array([0.0, 0, 1])
         ee = lambda tcp: list(np.asarray(tcp) - self.tcp_to_ee * _unit(_rot_x(quat))) + list(quat)  # noqa: E731
+        hover = goal_tcp - 0.05 * a_w  # default (part == "contact" skips the hover search below)
         if part in ("all", "free"):
             for wi, wp in enumerate(ev.waypoints if ev.mask.get("waypoints") else []):
                 w = self.fr.pt(arm, wp) - (obj_pt - cur[:3])
@@ -346,15 +382,59 @@ class PlannerExecutor(Executor):
                     return
                 yield
             hover = goal_tcp - 0.05 * a_w
+            if self.robust and not self._plan_ok(arm, ee(hover)):
+                found = False
+                for off in HOVER_OFFSETS:  # lower hover along the approach
+                    h = goal_tcp - off * a_w
+                    if self._plan_ok(arm, ee(h)):
+                        hover, found = h, True
+                        self.notes.append(f"hover{k}:offset{off:.2f}")
+                        break
+                if not found:  # small yaw about the vertical through the target (held object turns with it)
+                    for yaw in HOVER_YAWS_DEG:
+                        Rz = _axis_rot(z_up, yaw)
+                        q2 = _rot_quat(Rz, quat)
+                        g2 = tgt + Rz @ (goal_tcp - tgt)
+                        ee2 = lambda tcp, q2=q2: list(np.asarray(tcp) - self.tcp_to_ee * _unit(_rot_x(q2))) + list(q2)  # noqa: E731
+                        if self._plan_ok(arm, ee2(g2 - 0.05 * a_w)):
+                            quat, goal_tcp, ee, hover = q2, g2, ee2, g2 - 0.05 * a_w
+                            self.notes.append(f"hover{k}:yaw{yaw:+.0f}")
+                            break
             if not self._do(ev, [self._act(ev, "move", target_pose=ee(hover))], f"hover:{k}"):
                 return
             yield
         if part == "free":
             return
-        if not self._do(ev, [self._act(ev, "move", target_pose=ee(goal_tcp), constraint_pose=[1, 1, 1, 0, 0, 0])],
-                        f"lower:{k}"):
-            return
-        yield
+        lowered = False
+        if self.robust:
+            ok = self.env.move((self._arm(ev), [self._act(ev, "move", target_pose=ee(goal_tcp),
+                                                          constraint_pose=[1, 1, 1, 0, 0, 0])]))
+            if ok and self.env.plan_success:
+                lowered = True
+            else:
+                self.env.plan_success = True  # retry below; a failed plan does not move the arm
+                for label, steps in (("free", [goal_tcp]), ("two_step", [0.5 * (goal_tcp + hover), goal_tcp])):
+                    good = True
+                    for g in steps:
+                        ok = self.env.move((self._arm(ev), [self._act(ev, "move", target_pose=ee(g))]))
+                        if not ok or not self.env.plan_success:
+                            good = False
+                            self.env.plan_success = True
+                            break
+                    if good:
+                        lowered = True
+                        self.notes.append(f"lower{k}:{label}")
+                        break
+            if not lowered:
+                self.env.plan_success = False
+                self._err = f"plan_fail:lower:{k}"
+                return
+            yield
+        if not lowered:
+            if not self._do(ev, [self._act(ev, "move", target_pose=ee(goal_tcp), constraint_pose=[1, 1, 1, 0, 0, 0])],
+                            f"lower:{k}"):
+                return
+            yield
         if ev.skill == "place":
             if not self._do(ev, [self._act(ev, "open", target_gripper_pos=1.0)], "release"):
                 return
@@ -364,6 +444,12 @@ class PlannerExecutor(Executor):
                 return
             yield
             self.held.pop(arm, None)
+
+
+def _rot_quat(R: np.ndarray, quat_wxyz) -> np.ndarray:
+    """Quaternion (wxyz) of R @ rot(quat)."""
+    import transforms3d as t3d
+    return np.asarray(t3d.quaternions.mat2quat(R @ t3d.quaternions.quat2mat(quat_wxyz)), float)
 
 
 def _rot_x(quat_wxyz) -> np.ndarray:
