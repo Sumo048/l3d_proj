@@ -10,7 +10,7 @@ and prints a clear "not available yet" note otherwise.
   <agg>/table4.csv  held-out tasks                                                [E3, optional]
 Default agg dir: $L3D_DATA/cache/agg (override with --agg or L3D_AGG).
 """
-import argparse, csv, os, re, sys
+import argparse, csv, glob, os, re, sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 TABLES = [
@@ -66,6 +66,48 @@ def deviations():
     return (m.group(1).strip() if m else "_No deviations section found in docs/STATE.md._") + "\n"
 
 
+# Result write-ups committed in the repo, included verbatim when present (headings demoted one level). Each names its
+# runner and marks its numbers screening (20 seed indices per task) or final (100).
+SECTIONS = [
+    ("Chunk B (Lucky, trinity): B1 noise sweep", "results/eval/b1/b1_degradation.md"),
+    ("Chunk B (Lucky, trinity): B2 field ablation", "results/eval/b2/b2_fields.md"),
+    ("Chunk B (Lucky, trinity): B3 finals", "results/eval/b3/b3_final.md"),
+    ("Chunk C (Delta): 3D spec error by arm", "results/c3/spec_error_L0.md"),
+    ("Chunk C (Delta): failure attribution", "results/c3/attribution_L0.md"),
+    ("Chunk A (Delta): A2 planner before/after", "results/a2/a2_L0.md"),
+    ("Chunk F (Lucky, trinity): F1 held-out tasks", "results/eval/f1/F1_summary.md"),
+    ("Chunk F (Lucky, trinity): F2 second pointer model", "results/eval/f2/F2_summary.md"),
+]
+CAVEATS = [
+    "Fixed pipeline, not agentic tool calls: the VLM writes one plan from the first frame; skills run it open-loop.",
+    "Arm convention corrected after the fact: plans made before the prompt fix were arm-corrected (l3d.vlm.armfix); "
+    "plans made later (F1, F2) use the corrected prompt.",
+    "Screening numbers (20 seed indices per task) are marked as such; only rows marked final use 100.",
+    "Two simulator installs: chunk B and F ran on trinity, the rest on Delta. On the same seeds the expert and the "
+    "learned executor score higher on trinity (docs/STATE.md, chunk B), so compare numbers within one source.",
+    "Results that exist only on Delta when this report was built (A2 round 2, D3) are not included.",
+]
+
+
+def sections(outdir):
+    out = []
+    for title, rel in SECTIONS:
+        p = os.path.join(REPO, rel)
+        if not os.path.exists(p):
+            continue
+        txt = open(p).read()
+        txt = re.sub(r"\A# [^\n]*\n", "", txt)  # the write-up's own title: the section heading replaces it
+        txt = re.sub(r"^(#+) ", lambda m: "#" + m.group(1) + " ", txt, flags=re.M)
+        out.append("## " + title + "\n\n_Source: `" + rel + "`._\n\n" + txt.strip() + "\n")
+    gifs = sorted(glob.glob(os.path.join(REPO, "results", "gifs", "**", "*.gif"), recursive=True))
+    if gifs:
+        out.append("## GIFs\n")
+        out += ["![%s](%s)\n" % (os.path.basename(g), os.path.relpath(g, outdir)) for g in gifs]
+    out.append("## Caveats\n")
+    out += ["- " + c for c in CAVEATS] + [""]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     data = os.environ.get("L3D_DATA", "/work/hdd/bjmd/sbhattacharya5/l3d")
@@ -81,6 +123,7 @@ def main():
         if i == 0:
             parts.append("## Figure 1. Success vs spec noise per executor (E1)\n")
             parts.append(figure1(a.agg, outdir))
+    parts += sections(outdir)
     parts.append("## What was and was not run\n")
     parts.append("Deviations recorded in docs/STATE.md:\n")
     parts.append(deviations())

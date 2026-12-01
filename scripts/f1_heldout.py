@@ -96,10 +96,12 @@ def main(argv=None):
     ap.add_argument("files", nargs="+")
     ap.add_argument("--out_prefix", default=None)
     ap.add_argument("--n_boot", type=int, default=10000)
+    ap.add_argument("--numbers", default="screening", choices=["screening", "final"],
+                    help="final = 100 seed indices per task (place_bread_skillet 200)")
     a = ap.parse_args(argv)
     raw = [r for r in load_rows(a.files) if r.get("level") == "L3" and r.get("executor") == "P"]
     present = [x for x in ORDER if any(arm(r) == x for r in raw)]
-    md = ["## F1: planner P on held-out tasks (L3, L0-style clean scenes), screening\n",
+    md = [f"## F1: planner P on held-out tasks (L3, L0-style clean scenes), {a.numbers}\n",
           "Success % [95% paired-bootstrap CI] (n = units). P = planner as in A1/E2; P-robust = --p_robust "
           "(A2 fallbacks), oracle place points at rest. VLM plans: Qwen3.6-27B-FP8 reasoner + Embodied-R1.5 pointer, "
           "corrected arm prompt (no armfix), planned on trinity.\n"]
@@ -136,7 +138,7 @@ def main(argv=None):
             w.writerow(["task", "arm", "n", "success_pct", "ci_lo", "ci_hi", "numbers"])
             for r in sorted(resA[False][0] + resA[True][0], key=lambda r: (r.get("task", ""), ORDER.index(r["executor"]))):
                 w.writerow([r.get("task", "pooled"), r["executor"], r["n"], round(100 * r["success"], 1),
-                            round(100 * r["ci_lo"], 1), round(100 * r["ci_hi"], 1), "screening"])
+                            round(100 * r["ci_lo"], 1), round(100 * r["ci_hi"], 1), a.numbers])
         with open(a.out_prefix + ".md", "w") as f:
             f.write(text)
     print(text)
