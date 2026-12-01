@@ -72,6 +72,9 @@ SECTIONS = [
     ("Chunk B (Lucky, trinity): B1 noise sweep", "results/eval/b1/b1_degradation.md"),
     ("Chunk B (Lucky, trinity): B2 field ablation", "results/eval/b2/b2_fields.md"),
     ("Chunk B (Lucky, trinity): B3 finals", "results/eval/b3/b3_final.md"),
+    ("Chunk B (Lucky, trinity): B3 per training seed", "results/eval/b3/b3_per_seed.md"),
+    ("Chunk B (Lucky, trinity): review notes (waypoints, trinity vs Delta, seed spread, dropped units)",
+     "results/eval/B_review_notes.md"),
     ("Chunk C (Delta): 3D spec error by arm", "results/c3/spec_error_L0.md"),
     ("Chunk C (Delta): failure attribution", "results/c3/attribution_L0.md"),
     ("Chunk A (Delta): A2 planner before/after", "results/a2/a2_L0.md"),
@@ -83,8 +86,10 @@ CAVEATS = [
     "Arm convention corrected after the fact: plans made before the prompt fix were arm-corrected (l3d.vlm.armfix); "
     "plans made later (F1, F2) use the corrected prompt.",
     "Screening numbers (20 seed indices per task) are marked as such; only rows marked final use 100.",
-    "Two simulator installs: chunk B and F ran on trinity, the rest on Delta. On the same seeds the expert and the "
-    "learned executor score higher on trinity (docs/STATE.md, chunk B), so compare numbers within one source.",
+    "Two simulator installs: chunks B and F ran on trinity with their own labels and checkpoints, the rest on Delta. "
+    "No table mixes the two; compare numbers only within one source (results/eval/B_review_notes.md, point 2).",
+    "B2's 'all' row duplicates 'target' (the oracle labels carry no waypoints), and L-geom's three training seeds "
+    "range from 15% to 47%; see the chunk B review notes.",
     "Results that exist only on Delta when this report was built (A2 round 2, D3) are not included.",
 ]
 
