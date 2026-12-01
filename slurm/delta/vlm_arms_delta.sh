@@ -78,10 +78,13 @@ stop_srv() {
 
 date; hostname; uname -m; nvidia-smi --query-gpu=name,memory.total --format=csv
 $PY -c "import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)"
+# SKIP_NOLIFT=1: only the full and 2d arms (A3: no-lift was 0% at L0); halves the reasoner time
+ARMS="full nolift 2d"; [ "${SKIP_NOLIFT:-0}" = 1 ] && ARMS="full 2d"
 reasoner_needed() {  # 0 (true) if any frame lacks a cached reasoner output for the full or the nolift prompt
   for i in "${!FD[@]}"; do
     nf=$(ls -d ${FD[$i]}/*/ 2>/dev/null | wc -l)
-    for raw in "$(OUTF ${PN[$i]}).raw" "$L3D_DATA/cache/vlm_plans/${PN[$i]}_nolift.jsonl.raw"; do
+    raws="$(OUTF ${PN[$i]}).raw"; [ "${SKIP_NOLIFT:-0}" = 1 ] || raws="$raws $L3D_DATA/cache/vlm_plans/${PN[$i]}_nolift.jsonl.raw"
+    for raw in $raws; do
       nr=$(ls "$raw" 2>/dev/null | wc -l)
       [ "$nr" -lt "$nf" ] && return 0
     done
@@ -94,7 +97,7 @@ start_srv reasoner $RPORT; date; echo "reasoner ready after $(( $(date +%s)-T0 )
 for i in "${!FD[@]}"; do
   # full-system reasoner prompt (also feeds the 2d arm) and the no-lift prompt (3D points written by the VLM)
   $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_reasoner_${PN[$i]}.log
-  $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
+  [ "${SKIP_NOLIFT:-0}" = 1 ] || $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
 done
 date; echo "reasoner stages done after $(( $(date +%s)-T0 )) s"
 stop_srv
@@ -107,7 +110,7 @@ done
 date; echo "pointer stages done after $(( $(date +%s)-T1 )) s"
 stop_srv
 for i in "${!FD[@]}"; do
-  for arm in full nolift 2d; do
+  for arm in $ARMS; do
     $PY -m l3d.vlm.plan --arm $arm --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage assemble | tee $LOG/ai_arms_assemble_${arm}_${PN[$i]}.log
   done
 done

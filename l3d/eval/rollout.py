@@ -208,8 +208,13 @@ def _alarm(signum, frame):
 
 def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fields, seed_idx,
                 wall_limit_s: int = 900, vlm_arm: str = "full", protocol: bool = False,
-                vlm_plan_name: Optional[str] = None) -> dict:
-    """Run one episode; never raises (errors are recorded). Returns the result row (without meta keys)."""
+                vlm_plan_name: Optional[str] = None, setup_limit_s: int = 1800) -> dict:
+    """Run one episode; never raises (errors are recorded). Returns the result row (without meta keys).
+
+    Setup (env.setup_demo, incl. cuRobo/Warp kernel compiles on a fresh cache) has its own limit `setup_limit_s`; the
+    episode's `wall_limit_s` starts after setup. Any error or timeout before setup completes is infrastructure, not
+    the executor: the row is invalid and carries env_broken=True so the caller rebuilds the env (2026-11-29: a setup
+    timeout left env.robot half-built and every later episode crashed in 0.1 s, counted as valid failures)."""
     t0 = time.time()
     row = dict(task=task, level=level, seed=int(seed_idx), env_seed=int(env_seed), executor=ex.name,
                noise_cm=float(noise_cm), fields=fields, plan_source=plan_label(plan_source, vlm_arm),
@@ -219,7 +224,8 @@ def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fie
     if protocol:
         row["protocol"] = "robotwin"
     signal.signal(signal.SIGALRM, _alarm)
-    signal.alarm(wall_limit_s)
+    signal.alarm(setup_limit_s)
+    stage = "setup"
     try:
         from envs.utils.create_actor import UnStableError
         raw = []
@@ -251,6 +257,8 @@ def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fie
             row.update(valid=False, error=f"instance_level:{bad}")
             return row
         t_setup = time.time()
+        stage = "episode"
+        signal.alarm(wall_limit_s)
         plan = strip_meta(make_eval_plan(raw, env_seed, noise_cm, fields)) if raw else []
         ex.reset(env, plan)
         steps = 0
@@ -276,13 +284,19 @@ def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fie
             row["success"] = bool(env.eval_success or (env.plan_success and env.check_success()))
         except Exception as e:  # noqa: BLE001
             row["error"] = f"check_success:{type(e).__name__}:{e}"
+        from l3d.eval.success_detail import success_detail
+        det = success_detail(task, env)
+        if det is not None:
+            row["success_detail"] = det
+        if getattr(ex, "notes", None):
+            row["executor_notes"] = list(ex.notes)
         row["steps"] = steps if ex.name in ("P", "E") else int(env.take_action_cnt)
         row["sim_actions"] = int(getattr(env, "take_action_cnt", 0))
         if ex.error:
             row["error"] = ex.error
         row["t_setup_s"] = round(t_setup - t0, 2)
     except _Timeout:
-        row["error"] = "wall_timeout"
+        row["error"] = "wall_timeout" if stage == "episode" else "setup_timeout"
     except Exception as e:  # noqa: BLE001
         row["error"] = f"{type(e).__name__}:{e}"
         row["trace"] = traceback.format_exc()[-1500:]
@@ -295,6 +309,8 @@ def run_episode(env, args, ex, task, level, env_seed, plan_source, noise_cm, fie
         except Exception:
             pass
         row["wall_s"] = round(time.time() - t0, 2)
+    if stage == "setup" and row["error"] is not None and row["valid"] and not row["error"].startswith("vlm_plan_fail:"):
+        row.update(valid=False, env_broken=True, error=f"setup:{row['error']}")
     return row
 
 
@@ -317,16 +333,18 @@ def load_valid_counts(path: str) -> Dict[Tuple, dict]:
     return rows
 
 
-def build_executor(name: str, ckpt: Optional[str], device: str):
+def build_executor(name: str, ckpt: Optional[str], device: str, p_robust: bool = False):
     from l3d.eval import executors as X
     if name == "P":
-        return X.PlannerExecutor()
+        return X.PlannerExecutor(robust=p_robust)
     if name == "E":
         return X.ExpertExecutor()
     if name in ("L-blind", "L-geom"):
         return X.LearnedExecutor(ckpt, device, variant=name.split("-")[1])
     if name == "H":
-        return X.HybridExecutor(ckpt, device)
+        h = X.HybridExecutor(ckpt, device)
+        h.p.robust = p_robust
+        return h
     raise ValueError(name)
 
 
@@ -356,6 +374,8 @@ def run_protocol(a, tasks, ex, flags, camera, out, plabel, rev) -> int:
                        setting=a.setting, instruction_type=instr, task_config=cfg)
             append_row(out, row)
             n_new += 1
+            if row.get("env_broken"):
+                env = None  # rebuilt for the next seed
             print(f"[{task} {level} seed {env_seed} {ex.name}] valid={row['valid']} success={row['success']} "
                   f"err={row['error']} wall={row['wall_s']}s", flush=True)
             err = row.get("error") or ""
@@ -378,6 +398,9 @@ def main(argv=None):
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--model_tag", default="", help="e.g. trained-seed id; part of the episode key")
+    ap.add_argument("--p_robust", action="store_true",
+                    help="planner fallbacks (A2): tilted approaches, shorter standoff, lower/yawed hover, "
+                         "unconstrained lower; appends 'p_robust' to the model tag")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--plan_source", default="oracle", choices=["oracle", "vlm"])
     ap.add_argument("--vlm_arm", default="full", choices=list(VLM_ARMS),
@@ -415,7 +438,9 @@ def main(argv=None):
     done = load_done(out)
     plabel = plan_label(a.plan_source, a.vlm_arm)
     rev = git_rev()
-    ex = build_executor(a.executor, a.ckpt, a.device)
+    if a.p_robust:
+        a.model_tag = (a.model_tag + "+" if a.model_tag else "") + "p_robust"
+    ex = build_executor(a.executor, a.ckpt, a.device, a.p_robust)
     flags = dict(getattr(ex, "obs_flags", {}))
     camera = bool(ex.needs_render) or not a.no_cameras  # cameras on for all executors (same sim config everywhere)
     base = SEED_BASE[a.level]
@@ -438,6 +463,8 @@ def main(argv=None):
             row.update(git_rev=rev, model_tag=a.model_tag, ckpt=a.ckpt, shard=a.shard, time=time.time())
             append_row(out, row)
             n_new += 1
+            if row.get("env_broken"):
+                env = make_task_env(task)
             print(f"[{task} {a.level} s{s} {ex.name}] success={row['success']} err={row['error']} "
                   f"wall={row['wall_s']}s", flush=True)
     print(f"done: {n_new} new episodes -> {out}", flush=True)

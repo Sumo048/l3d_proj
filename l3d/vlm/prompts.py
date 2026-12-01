@@ -36,8 +36,8 @@ APPROACH_DOCS = {
 
 REASONER_SYSTEM = (
     "You are the high-level planner of a dual-arm tabletop robot with two parallel-jaw grippers (a left arm and a "
-    "right arm; left/right refer to the robot's own arms, the robot faces the camera so the robot's left arm is on "
-    "the image's right side). You see one image of the scene and a task instruction. You output a short ordered "
+    "right arm; left/right refer to the robot's own arms; the camera looks forward over the robot, so the robot's "
+    "left arm works on the image's left side). You see one image of the scene and a task instruction. You output a short ordered "
     "plan as JSON that calls the available skills. Answer with JSON only."
 )
 
@@ -55,7 +55,7 @@ Approach options:
 
 Write the plan as an ordered list of events. Each event is an object with keys:
   "skill": one of {list(skills)}
-  "arm": "left" or "right" (the robot arm that acts; pick the arm closest to the object, robot's left = image right)
+  "arm": "left" or "right" (the robot arm that acts; pick the arm closest to the object, robot's left = image left)
   "object": short noun phrase naming the object this event acts on, as visible in the image (e.g. "red mug")
   "part": the part of the object to contact (e.g. "handle", "body", "top button", "rim"); for place/move use "body"
   "target": for place/move: a phrase describing the spot where the object should end up (e.g. "the centre of the plate"); otherwise null
@@ -179,7 +179,7 @@ Approach options:
 
 Write the plan as an ordered list of events. Each event is an object with keys:
   "skill": one of {list(skills)}
-  "arm": "left" or "right" (the robot arm that acts; pick the arm closest to the object, robot's left = image right)
+  "arm": "left" or "right" (the robot arm that acts; pick the arm closest to the object, robot's left = image left)
   "object": short noun phrase naming the object this event acts on
   "part": the part of the object to contact (e.g. "handle", "body", "top button")
   "approach": one of {list(APPROACH_OPTIONS)}
