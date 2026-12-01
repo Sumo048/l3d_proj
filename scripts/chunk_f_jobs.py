@@ -2,6 +2,7 @@
 
   python scripts/chunk_f_jobs.py oracle   # held-out tasks at L3: P on oracle specs (plain, then robust + rest), + first frames
   python scripts/chunk_f_jobs.py vlm      # P on the full and 2d VLM plans (cache/vlm_plans/<task>_L3[_2d].jsonl)
+  python scripts/chunk_f_jobs.py oracle --tasks place_bread_skillet --seeds 20:80 --shards 4   # extra seeds
 
 F1 = planner P only (no learned skill, no retraining) on the four held-out tasks (configs/tasks.yaml split heldout),
 level L3 (demo_clean, simulator seed 400000 + index), screening seeds 0:20. Two planner variants on the same seeds:
@@ -23,32 +24,44 @@ LEVEL = "L3"
 OUT = f"{D}/results/eval/f1"
 
 
-def oracle(seeds="0:20", shards=2):
-    for t in TASKS:
+def stem(seeds):  # extra seed ranges get their own files: "" for the screening seeds 0:20, else "_s20-80"
+    return "" if seeds == "0:20" else "_s" + seeds.replace(":", "-")
+
+
+def oracle(seeds="0:20", shards=2, tasks=TASKS):
+    x = stem(seeds)
+    for t in tasks:
         for sh in range(shards):
             base = f"{RO} --executor P --task {t} --level {LEVEL} --seeds {seeds} --shard {sh}/{shards} --plan_source oracle"
-            yield (f"f1_{t}_oracle_sh{sh}",
-                   f"{base} --out {OUT}/{LEVEL}_{t}_P_oracle_sh{sh}.jsonl; "
-                   f"{base} --p_robust --oracle_place_ref rest --out {OUT}/{LEVEL}_{t}_Prob_oracle_sh{sh}.jsonl")
-    for t in TASKS:
-        yield (f"f1_{t}_frames",
+            yield (f"f1_{t}_oracle{x}_sh{sh}",
+                   f"{base} --out {OUT}/{LEVEL}_{t}_P_oracle{x}_sh{sh}.jsonl; "
+                   f"{base} --p_robust --oracle_place_ref rest --out {OUT}/{LEVEL}_{t}_Prob_oracle{x}_sh{sh}.jsonl")
+    for t in tasks:
+        yield (f"f1_{t}_frames{x}",
                f"{PYB} -m l3d.vlm.sim_frames --task {t} --level {LEVEL} --seeds {seeds} "
                f"--out {D}/cache/first_frames/{t}/{LEVEL}/")
 
 
-def vlm(seeds="0:20"):
+def vlm(seeds="0:20", shards=1, tasks=TASKS):
+    x = stem(seeds)
     for arm in ("full", "2d"):
-        for t in TASKS:
-            base = f"{RO} --executor P --task {t} --level {LEVEL} --seeds {seeds} --plan_source vlm --vlm_arm {arm}"
-            yield (f"f1_{t}_vlm-{arm}",
-                   f"{base} --out {OUT}/{LEVEL}_{t}_P_vlm-{arm}.jsonl; "
-                   f"{base} --p_robust --out {OUT}/{LEVEL}_{t}_Prob_vlm-{arm}.jsonl")
+        for t in tasks:
+            for sh in range(shards):
+                base = (f"{RO} --executor P --task {t} --level {LEVEL} --seeds {seeds} --shard {sh}/{shards} "
+                        f"--plan_source vlm --vlm_arm {arm}")
+                yield (f"f1_{t}_vlm-{arm}{x}_sh{sh}",
+                       f"{base} --out {OUT}/{LEVEL}_{t}_P_vlm-{arm}{x}_sh{sh}.jsonl; "
+                       f"{base} --p_robust --out {OUT}/{LEVEL}_{t}_Prob_vlm-{arm}{x}_sh{sh}.jsonl")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["oracle", "vlm"])
     ap.add_argument("--seeds", default="0:20")
+    ap.add_argument("--shards", type=int, default=None, help="default 2 (oracle), 1 (vlm)")
+    ap.add_argument("--tasks", default=",".join(TASKS))
     a = ap.parse_args()
-    for name, cmd in (oracle(a.seeds) if a.stage == "oracle" else vlm(a.seeds)):
+    tasks = tuple(a.tasks.split(","))
+    jobs = (oracle(a.seeds, a.shards or 2, tasks) if a.stage == "oracle" else vlm(a.seeds, a.shards or 1, tasks))
+    for name, cmd in jobs:
         print(f"{name}\t{cmd}")
