@@ -6,7 +6,10 @@
 # built from wheels at $L3D_DATA/envs/vlm (glibc 2.28 node); nvcc from the env's nvidia-cuda-nvcc wheel (no module system);
 # the reasoner and pointer stages run one plan.py process per frame dir in parallel (Delta ran them one after another).
 # Assemble stays sequential (it appends missing frames to the plan file), so shard dirs of one task are safe.
+# F2: POINTER_MODEL=pointer_rynn L3D_POINTER=rynnbrain runs RynnBrain-8B as the pointer (l3d/vlm/serve.py, prompts.py);
+# give it its own PLAN_NAMES with a copy of the Embodied plans' raw cache so the reasoner outputs are identical.
 set -euo pipefail
+POINTER_MODEL=${POINTER_MODEL:-pointer}; export L3D_POINTER=${L3D_POINTER:-embodied}
 export L3D_DATA=${L3D_DATA:-/scratch/lnayak/l3d_data}
 M=${L3D_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 cd $M; export PYTHONPATH=$M HF_HUB_OFFLINE=1
@@ -72,6 +75,7 @@ date; hostname; uname -m; nvidia-smi --query-gpu=name,memory.total --format=csv
 $PY -c "import vllm,torch,transformers;print('vllm',vllm.__version__,'torch',torch.__version__,'transformers',transformers.__version__)"
 # SKIP_NOLIFT=1: only the full and 2d arms (A3: no-lift was 0% at L0); halves the reasoner time
 ARMS="full nolift 2d"; [ "${SKIP_NOLIFT:-0}" = 1 ] && ARMS="full 2d"
+echo "pointer model: $POINTER_MODEL (prompts: $L3D_POINTER), arms: $ARMS"
 reasoner_needed() {  # 0 (true) if any frame lacks a cached reasoner output for the full or the nolift prompt
   for i in "${!FD[@]}"; do
     nf=$(ls -d ${FD[$i]}/*/ 2>/dev/null | wc -l)
@@ -102,10 +106,11 @@ else echo "reasoner outputs all cached: skipping the reasoner server"; fi
 # WAIT_POINTER_LOG=<weights download log>: start the pointer server only once its weights are complete (trinity downloads
 # them throttled after the reasoner's, so the reasoner stage can start first)
 if [ -n "${WAIT_POINTER_LOG:-}" ]; then
-  until grep -q "DONE Embodied-R1.5" "$WAIT_POINTER_LOG"; do sleep 60; done; echo "pointer weights complete $(date)"
+  WP=${WAIT_POINTER_PATTERN:-"DONE Embodied-R1.5"}
+  until grep -q "$WP" "$WAIT_POINTER_LOG"; do sleep 60; done; echo "pointer weights complete $(date)"
 fi
 T1=$(date +%s)
-start_srv pointer $PPORT; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
+start_srv $POINTER_MODEL $PPORT; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
 PIDS=()
 for i in "${!FD[@]}"; do
   $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:$PPORT/v1 > $LOG/ai_arms_pointer_${PN[$i]}_$i.log 2>&1 &

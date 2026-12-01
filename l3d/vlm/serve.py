@@ -2,6 +2,8 @@
 
   python -m l3d.vlm.serve --model reasoner --port 8100     # Qwen3.6-27B-FP8 (fp8 weight-only via Marlin on sm_86)
   python -m l3d.vlm.serve --model pointer  --port 8101     # Embodied-R1.5 (Qwen3-VL-8B based, bf16)
+  python -m l3d.vlm.serve --model pointer_rynn --port 8101 # F2: RynnBrain-8B (Qwen3-VL-8B based, bf16); plan.py with
+                                                           # L3D_POINTER=rynnbrain for its prompt format
 
 Env: L3D_DATA (weights under $L3D_DATA/weights/<name>), vLLM from $L3D_DATA/envs/vlm.
 """
@@ -32,14 +34,24 @@ MODELS: Dict[str, dict] = {
         args=["--max-model-len", "12288", "--gpu-memory-utilization", "0.85", "--max-num-seqs", "8",
               "--limit-mm-per-prompt", '{"image": 2, "video": 0}'],
     ),
+    # F2 second pointer model. Same base (Qwen3-VL-8B) and settings as Embodied-R1.5; served under the same name.
+    "pointer_rynn": dict(
+        hf_id="Alibaba-DAMO-Academy/RynnBrain-8B", path="RynnBrain-8B", served="pointer",
+        args=["--max-model-len", "12288", "--gpu-memory-utilization", "0.85", "--max-num-seqs", "8",
+              "--limit-mm-per-prompt", '{"image": 2, "video": 0}'],
+    ),
 }
 
 
 def server_cmd(model: str, port: int) -> List[str]:
     m = MODELS[model]
     exe = os.path.join(os.environ.get("L3D_VLM_ENV", os.path.join(L3D_DATA, "envs/vlm")), "bin/vllm")
+    args = list(m["args"])
+    # L3D_VLLM_MAX_SEQS overrides --max-num-seqs (trinity, 48 GB Ada: the reasoner used ~7% of its KV cache at 4)
+    if os.environ.get("L3D_VLLM_MAX_SEQS") and "--max-num-seqs" in args:
+        args[args.index("--max-num-seqs") + 1] = os.environ["L3D_VLLM_MAX_SEQS"]
     return [exe, "serve", os.path.join(L3D_DATA, "weights", m["path"]), "--served-model-name", m["served"],
-            "--port", str(port), "--host", "127.0.0.1", "--dtype", "bfloat16", *m["args"]]
+            "--port", str(port), "--host", "127.0.0.1", "--dtype", "bfloat16", *args]
 
 
 def start(model: str, port: int, log_path: Optional[str] = None) -> subprocess.Popen:

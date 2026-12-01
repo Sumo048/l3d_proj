@@ -4,10 +4,15 @@ Reasoner -> JSON skeleton:
   {"events":[{"skill":"grasp","arm":"left","object":"red mug","part":"handle",
               "target":null,"approach":"from_above","two_fingers":true}, ...]}
 Pointer  -> pixel points. Embodied-R1.5 answers `[{"point_2d":[x,y]}]` with x,y normalised to [0,1000].
+           F2 (second pointer model): L3D_POINTER=rynnbrain switches to RynnBrain-8B's own prompt formats (its
+           cookbooks, rynnbrain1.0 branch: `<affordance> (x, y) </affordance>`, `<area> (x1, y1), ... </area>`,
+           x,y normalised to [0,1000]). Different prompt text = different raw-cache keys, so the two models' answers
+           never mix even in one raw cache.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -92,10 +97,18 @@ def parse_reasoner(text: str, skills: Sequence[str] = SKILLS) -> List[dict]:
 
 
 # ------------------------------ pointer ------------------------------
+POINTER = os.environ.get("L3D_POINTER", "embodied")  # embodied (Embodied-R1.5) | rynnbrain (RynnBrain-8B, F2)
 _FMT = ' The answer should be presented in JSON format as follows: [{"point_2d": [x, y]}].'
+# RynnBrain-8B formats, verbatim from its cookbooks (6_affordance_location, 5_area_location, single-image cells)
+_RB_POINT = ("\nIdentify one affordance point and provide its normalized pixel coordinates. The x and y values must be "
+             "between 0 and 1000. Output format: <affordance> (x, y) </affordance>.")
+_RB_AREA = ("\nExpress the coordinates as a tuple sequence in the format <area> (x1, y1), (x2, y2), ... </area> with all "
+            "coordinate values normalized to the standardized pixel coordinate system spanning 0 to 1000.")
 
 
 def point_prompt_centre(obj: str, part: str, skill: str = "grasp") -> str:
+    if POINTER == "rynnbrain":
+        return f"{'Press' if skill == 'press' else 'Grasp'} the {part} of the {obj}." + _RB_POINT
     if skill == "press":
         return f"Provide one or more points coordinate of objects region this sentence describes: you need to press the {part} of the {obj}." + _FMT
     return (f"Provide one or more points coordinate of objects region this sentence describes: "
@@ -103,16 +116,25 @@ def point_prompt_centre(obj: str, part: str, skill: str = "grasp") -> str:
 
 
 def point_prompt_fingers(obj: str, part: str) -> str:
+    if POINTER == "rynnbrain":
+        return (f"Find the two landing points of the fingers of a parallel-jaw gripper that grasps the {part} of the "
+                f"{obj}, one finger on each opposite side of the {part}." + _RB_AREA)
     return ("Provide two points coordinate: the landing points of the two fingers of a parallel-jaw gripper that "
             f"grasps the {part} of the {obj}, one finger on each opposite side of the {part}." + _FMT)
 
 
 def point_prompt_target(target: str) -> str:
+    if POINTER == "rynnbrain":
+        return f"Find several locations {target}." + _RB_AREA
     return f"Provide one or more points coordinate of objects region this sentence describes: the location {target}." + _FMT
 
 
 def parse_points(text: str, w: int, h: int) -> List[Tuple[float, float]]:
-    """Embodied-R1.5 output (normalised [0,1000], inside <answer> if present) -> pixel (u,v) list."""
+    """Pointer output (normalised [0,1000]) -> pixel (u,v) list. Embodied-R1.5: JSON point_2d, inside <answer> if
+    present. RynnBrain-8B (L3D_POINTER=rynnbrain): every "(x, y)" pair, the cookbooks' own regex."""
+    if POINTER == "rynnbrain":
+        pts = [(float(a), float(b)) for a, b in re.findall(r"\((\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)\)", text)]
+        return [(x / 1000.0 * (w - 1), y / 1000.0 * (h - 1)) for x, y in pts if 0 <= x <= 1000 and 0 <= y <= 1000]
     m = re.search(r"<answer>(.*?)</answer>", text, flags=re.S)
     body = m.group(1) if m else text
     pts: List[Tuple[float, float]] = []
