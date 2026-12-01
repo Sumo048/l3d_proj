@@ -8,7 +8,7 @@
 # Assemble stays sequential (it appends missing frames to the plan file), so shard dirs of one task are safe.
 set -euo pipefail
 export L3D_DATA=${L3D_DATA:-/scratch/lnayak/l3d_data}
-M=${L3D_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
+M=${L3D_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 cd $M; export PYTHONPATH=$M HF_HUB_OFFLINE=1
 export L3D_VLM_ENV=${L3D_VLM_ENV:-$L3D_DATA/envs/vlm}
 PY=$L3D_VLM_ENV/bin/python
