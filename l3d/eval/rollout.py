@@ -39,6 +39,7 @@ SEED_BASE = {"L0": 100000, "L1": 200000, "L2": 300000, "L3": 400000,
              # RoboTwin protocol: seeds are RoboTwin's own (100000*(1+seed)...), so index == simulator seed
              "RT-Easy": 0, "RT-Hard": 0}
 EXECUTORS = ("P", "L-blind", "L-geom", "H", "E")
+ORACLE_PLACE_REF = "start"  # set by --oracle_place_ref (l3d.labels.oracle.rest_frame_events)
 VLM_ARMS = ("full", "nolift", "2d")
 _ARM_SUFFIX = {"full": "", "nolift": "_nolift", "2d": "_2d"}
 
@@ -173,7 +174,7 @@ def get_plan(plan_source: str, task: str, env_seed: int, level: str, vlm_arm: st
     seed if missing, in its own env, BEFORE our env is set up) or track D's offline VLM cache."""
     if plan_source == "oracle":
         from l3d.labels.oracle import get_plan as oracle_get_plan
-        return oracle_get_plan(task, env_seed, level, want_instance_filter=protocol is None)
+        return oracle_get_plan(task, env_seed, level, want_instance_filter=protocol is None, place_ref=ORACLE_PLACE_REF)
     if plan_source == "vlm":
         fid = f"{level}_s{env_seed - SEED_BASE[level]:06d}"  # first-frame id (contracts/first_frame_format.md)
         if vlm_arm != "full":
@@ -398,6 +399,9 @@ def main(argv=None):
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--model_tag", default="", help="e.g. trained-seed id; part of the episode key")
+    ap.add_argument("--oracle_place_ref", default="start", choices=["start", "rest"],
+                    help="oracle place/move points at the place start (label as recorded) or at rest (grasp close; "
+                         "the VLM plans' convention, for the robust planner); 'rest' is appended to the model tag")
     ap.add_argument("--p_robust", action="store_true",
                     help="planner fallbacks (A2): tilted approaches, shorter standoff, lower/yawed hover, "
                          "unconstrained lower; appends 'p_robust' to the model tag")
@@ -438,8 +442,12 @@ def main(argv=None):
     done = load_done(out)
     plabel = plan_label(a.plan_source, a.vlm_arm)
     rev = git_rev()
+    global ORACLE_PLACE_REF
+    ORACLE_PLACE_REF = a.oracle_place_ref
     if a.p_robust:
         a.model_tag = (a.model_tag + "+" if a.model_tag else "") + "p_robust"
+    if a.oracle_place_ref == "rest":
+        a.model_tag = (a.model_tag + "+" if a.model_tag else "") + "rest"
     ex = build_executor(a.executor, a.ckpt, a.device, a.p_robust)
     flags = dict(getattr(ex, "obs_flags", {}))
     camera = bool(ex.needs_render) or not a.no_cameras  # cameras on for all executors (same sim config everywhere)

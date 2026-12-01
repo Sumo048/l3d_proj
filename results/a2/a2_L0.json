@@ -1,0 +1,112 @@
+{
+ "move_can_pot": {
+  "before": [
+   0,
+   0
+  ],
+  "after": [
+   0,
+   0
+  ],
+  "extra": [
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0
+  ],
+  "rate": null,
+  "gate": null,
+  "fails": {},
+  "notes": {}
+ },
+ "place_shoe": {
+  "before": [
+   0,
+   0
+  ],
+  "after": [
+   0,
+   0
+  ],
+  "extra": [
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0
+  ],
+  "rate": null,
+  "gate": null,
+  "fails": {},
+  "notes": {}
+ },
+ "place_bread_basket": {
+  "before": [
+   0,
+   0
+  ],
+  "after": [
+   0,
+   0
+  ],
+  "extra": [
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0
+  ],
+  "rate": null,
+  "gate": null,
+  "fails": {},
+  "notes": {}
+ },
+ "pick_diverse_bottles": {
+  "before": [
+   0,
+   0
+  ],
+  "after": [
+   0,
+   0
+  ],
+  "extra": [
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0
+  ],
+  "rate": null,
+  "gate": null,
+  "fails": {},
+  "notes": {}
+ },
+ "beat_block_hammer": {
+  "before": [
+   0,
+   0
+  ],
+  "after": [
+   0,
+   0
+  ],
+  "extra": [
+   0,
+   0
+  ],
+  "total": [
+   0,
+   0
+  ],
+  "rate": null,
+  "gate": null,
+  "fails": {},
+  "notes": {}
+ }
+}

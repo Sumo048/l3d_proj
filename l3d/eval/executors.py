@@ -331,7 +331,7 @@ class PlannerExecutor(Executor):
             if not self._do(ev, [self._act(ev, "close", target_gripper_pos=0.0)], "close"):
                 return
             yield
-            self.held[arm] = dict(quat=quat, centre_w=centre, k=k)
+            self.held[arm] = dict(quat=quat, centre_w=centre, k=k, tcp_close=self._tcp_world(arm)[:3].copy())
             # A's grasp segment = reach, close, lift: lift the held object straight up
             cur = self._tcp_pose_now(arm)
             up = list(cur[:3] + np.array([0, 0, self.lift])) + list(quat)
@@ -367,6 +367,10 @@ class PlannerExecutor(Executor):
         tgt = self.fr.pt(arm, ev.target_point)
         obj_pt = np.mean([self.fr.pt(arm, p) for p in ev.contact_points], axis=0)
         cur = self._tcp_world(arm)
+        if self.robust and "tcp_close" in self.held.get(arm, {}):
+            # spec point is at rest (grasp time); the object has moved with the TCP since the fingers closed
+            obj_pt = obj_pt + (cur[:3] - self.held[arm]["tcp_close"])
+            self.notes.append(f"place{k}:tracked")
         quat = cur[3:]
         goal_tcp = cur[:3] + (tgt - obj_pt)
         a_w = _unit(self.fr.vec(arm, ev.approach_dir)) if ev.mask.get("approach_dir") else np.array([0.0, 0, -1])

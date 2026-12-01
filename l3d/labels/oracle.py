@@ -17,8 +17,31 @@ def plan_path(task: str, seed: int, level: str, root: str = DEFAULT_ROOT) -> str
     return os.path.join(root, task, level, f"ep_{seed:07d}.json")
 
 
+def rest_frame_events(events: List[dict], tcp_pose: np.ndarray) -> List[dict]:
+    """place/move contact points re-expressed at REST: the label records the held-object point at the start of the
+    place event, i.e. after the expert's own post-grasp motion (move_can_pot: the expert pulls the can back ~10 cm
+    before the place starts). Subtract the expert's TCP displacement between closing on the object (the preceding
+    grasp of the same arm, meta 'done') and the place start (rigid translation; rotation in that interval is small
+    except for place_shoe). This is the VLM plans' convention (the pointer marks the object in the first frame), and
+    the robust planner tracks the held point from its own motion since closing. Targets are unchanged."""
+    out = [dict(e) for e in events]
+    for i, e in enumerate(out):
+        if e["skill"] not in ("place", "move"):
+            continue
+        g = next((x for x in reversed(out[:i]) if x["skill"] == "grasp" and x["arm"] == e["arm"]), None)
+        m, gm = e.get("meta") or {}, (g or {}).get("meta") or {}
+        if g is None or "start" not in m or "done" not in gm:
+            continue
+        ai = 0 if e["arm"] == "left" else 1
+        T = len(tcp_pose)
+        shift = tcp_pose[min(int(m["start"]), T - 1), ai, :3] - tcp_pose[min(int(gm["done"]), T - 1), ai, :3]
+        e["contact_points"] = [list(np.asarray(p, float) - shift) for p in e["contact_points"]]
+        e["meta"] = dict(m, place_ref="rest", rest_shift=[float(x) for x in shift])
+    return out
+
+
 def get_plan(task: str, seed: int, level: str, root: str = DEFAULT_ROOT, generate: bool = True,
-             want_instance_filter: bool = True) -> List[ContactEvent]:
+             want_instance_filter: bool = True, place_ref: str = "start") -> List[ContactEvent]:
     """Ordered oracle ContactEvents (base frame, meta kept; call l3d.events.strip_meta before executing).
 
     Reads the cached label sidecar; if missing and `generate`, runs the expert once for this seed
@@ -35,7 +58,13 @@ def get_plan(task: str, seed: int, level: str, root: str = DEFAULT_ROOT, generat
         save_episode(os.path.dirname(p), seed, side, res)
     with open(p) as f:
         side = json.load(f)
-    return [ContactEvent.from_dict(e) for e in side["events"]]
+    events = side["events"]
+    if place_ref == "rest":
+        npz = p[:-5] + ".npz"
+        if not os.path.exists(npz):
+            raise FileNotFoundError(f"place_ref=rest needs {npz}")
+        events = rest_frame_events(events, np.load(npz)["tcp_pose"])
+    return [ContactEvent.from_dict(e) for e in events]
 
 
 # ------------------------------------------------------------------ press target (single definition)
