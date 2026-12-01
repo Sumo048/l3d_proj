@@ -2,11 +2,31 @@
  "F1": {
   "chunk": "F",
   "status": "done",
-  "summary": "Screening (20 seed indices per task; place_bread_skillet 80, the expert labels only 39), L3 held-out tasks, planner P, no retraining. 94 units valid in all arms: P oracle 24.5% [16.0, 33.0], P VLM full 11.7% [5.3, 18.1], P VLM 2d 0.0%; P-robust oracle 26.6%; P-robust on VLM plans identical to P. VLM full - 2d +11.7 pp [5.3, 18.1], all from click_alarmclock (11/20 vs 0/20: the 2d press point is on the table plane). No arm succeeds on phone stand (P cannot plan the hover), mouse pad with VLM specs (P does not control orientation; oracle 4/20), bread skillet with VLM specs (all 78 VLM plans omit the expert's skillet move; hover out of reach). VLM plans made on trinity (Qwen3.6-27B-FP8 + Embodied-R1.5, vLLM 0.32.0). F2 cut. Details: results/eval/f1/F1_summary.md.",
-  "table_md": "| task | n | P oracle | P VLM full | P VLM 2d | P-robust oracle |\n|---|---|---|---|---|---|\n| pooled | 94 | 24.5 [16.0, 33.0] | 11.7 [5.3, 18.1] | 0.0 | 26.6 [18.1, 35.1] |\n| click_alarmclock | 18 | 100 | 61.1 [38.9, 83.3] | 0.0 | 100 |\n| place_mouse_pad | 20 | 20.0 [5.0, 40.0] | 0.0 | 0.0 | 20.0 [5.0, 40.0] |\n| place_phone_stand | 17 | 0.0 | 0.0 | 0.0 | 0.0 |\n| place_bread_skillet | 39 | 2.6 [0.0, 7.7] | 0.0 | 0.0 | 7.7 [0.0, 17.9] |\n\nPaired, pooled (pp): VLM full - VLM 2d +11.7 [5.3, 18.1]; oracle - VLM full +12.8 [6.4, 19.1]; P-robust - P on oracle +2.1 [0.0, 5.3], on VLM 0.",
-  "commit": "48c8e85",
+  "summary": "Final (100 seed indices/task; bread skillet 200, expert labels 92), L3 held-out tasks, planner P, no retraining. 360 units valid in all arms: P oracle 32.8% [28.1, 37.8], VLM full 16.4% [12.8, 20.3], VLM 2d 0.8%; P-robust oracle 33.9%. Full - 2d +15.6 pp [11.7, 19.4], almost all from click_alarmclock (61/100 vs 1/100; 2d press point on the table plane). Zero on phone stand (P cannot plan the hover), mouse pad with VLM specs (P ignores orientation; oracle 24/99), bread skillet with VLM specs (all 192 plans omit the skillet move).",
+  "table_md": "| task | n | P oracle | P VLM full | P VLM 2d | P-robust oracle |\n|---|---|---|---|---|---|\n| pooled | 360 | 32.8 [28.1, 37.8] | 16.4 [12.8, 20.3] | 0.8 [0.0, 1.9] | 33.9 [29.2, 38.9] |\n| click_alarmclock | 92 | 100 | 64.1 [54.3, 73.9] | 1.1 [0.0, 3.3] | 100 |\n| place_mouse_pad | 99 | 24.2 [16.2, 33.3] | 0.0 | 2.0 [0.0, 5.1] | 24.2 [16.2, 33.3] |\n| place_phone_stand | 77 | 0.0 | 0.0 | 0.0 | 0.0 |\n| place_bread_skillet | 92 | 2.2 [0.0, 5.4] | 0.0 | 0.0 | 6.5 [2.2, 12.0] |\n\nPaired, pooled (pp): VLM full - VLM 2d +15.6 [11.7, 19.4]; oracle - VLM full +16.4 [12.5, 20.3]; P-robust - P on oracle +1.1 [0.3, 2.2], on VLM +0.3 [0.0, 0.8].",
   "branch": "exp/f-lucky",
   "runner": "Lucky via Claude (trinity)",
-  "updated": "2026-12-01T21:12:18Z"
+  "updated": "2026-12-01T22:49:58Z",
+  "commit": "33f70a7"
+ },
+ "F2": {
+  "chunk": "F",
+  "status": "done",
+  "summary": "Screening, run on request although cut. L0, 10 training tasks, seeds 0:20 (145 frames, 135 with oracle). RynnBrain-8B vs Embodied-R1.5 as pointer on the same reasoner outputs; RynnBrain in its own <affordance>/<area> formats. P success: Embodied 32.6% [25.2, 40.7], RynnBrain 29.6% [22.2, 37.8], diff +3.0 pp [-3.7, 9.6]; oracle 61.5%. RynnBrain centre -1.3 cm (better), target +2.5 cm (worse). Embodied matches Delta C3 (32.6 vs 33.1%). MolmoPoint not used (custom point tokens).",
+  "table_md": "| | P oracle | P Embodied-R1.5 | P RynnBrain-8B |\n|---|---|---|---|\n| success %, 135 units | 61.5 [53.3, 69.6] | 32.6 [25.2, 40.7] | 29.6 [22.2, 37.8] |\n| centre error median cm (full arm) | - | 4.7 | 4.6 |\n| target error median cm | - | 1.7 | 4.3 |\n\nPaired: Embodied - RynnBrain +3.0 pp [-3.7, 9.6]; centre error RynnBrain - Embodied -1.3 cm [-2.4, -0.4]; target +2.5 cm [1.8, 3.3].",
+  "branch": "exp/f-lucky",
+  "runner": "Lucky via Claude (trinity)",
+  "updated": "2026-12-01T22:49:58Z",
+  "commit": "33f70a7"
+ },
+ "F3": {
+  "chunk": "F",
+  "status": "done",
+  "summary": "results/report.md built via scripts/f3_report_inputs.py + l3d/report/build.py from results committed in the repo: chunk B and F (Lucky, trinity; B credited to Lucky), A2 round 1 and C3 (Delta). Every row marked screening/final with its source; no table mixes trinity and Delta. Includes caveats (fixed pipeline, armfix, screening, two sims, B2 'all' row, seed spread) and GIFs. Missing: A1 tables, A2 round 2, D3 (Delta-only); rebuild once committed.",
+  "table_md": "| report table | content | source | numbers |\n|---|---|---|---|\n| Table 1 | executors on oracle specs, L0 (B3 finals, B1 0 cm) | trinity, Lucky | final / screening |\n| Figure 1 | success vs contact noise (B1) | trinity, Lucky | screening |\n| Table 2 | field ablation (B2) | trinity, Lucky | screening |\n| Table 3 | VLM arms: success, attribution, 3D error (C3) | Delta | screening |\n| Table 4 | held-out tasks (F1) | trinity, Lucky | final |\n| sections | B review notes, C3, A2 round 1, F1, F2, GIFs, caveats | repo | as marked |",
+  "branch": "exp/f-lucky",
+  "runner": "Lucky via Claude (trinity)",
+  "updated": "2026-12-01T22:49:58Z",
+  "commit": "33f70a7"
  }
 }
