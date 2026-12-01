@@ -3,7 +3,9 @@
 # full / nolift / 2d arms; SKIP_NOLIFT=1 for full + 2d only), run on a trinity node (no scheduler) inside tmux:
 #   CUDA_VISIBLE_DEVICES=4 SKIP_NOLIFT=1 TASKS="click_alarmclock place_mouse_pad" LEVEL=L3 bash scripts/vlm_arms_trinity.sh
 # Differences from the Delta copy: L3D_DATA from the environment (default /scratch/lnayak/l3d_data); x86 vLLM 0.32.0 env
-# built from wheels at $L3D_DATA/envs/vlm (glibc 2.28 node); nvcc from the env's nvidia-cuda-nvcc wheel (no module system).
+# built from wheels at $L3D_DATA/envs/vlm (glibc 2.28 node); nvcc from the env's nvidia-cuda-nvcc wheel (no module system);
+# the reasoner and pointer stages run one plan.py process per frame dir in parallel (Delta ran them one after another).
+# Assemble stays sequential (it appends missing frames to the plan file), so shard dirs of one task are safe.
 set -euo pipefail
 export L3D_DATA=${L3D_DATA:-/scratch/lnayak/l3d_data}
 M=${L3D_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
@@ -84,19 +86,32 @@ reasoner_needed() {  # 0 (true) if any frame lacks a cached reasoner output for 
 T0=$(date +%s)
 if reasoner_needed; then
 start_srv reasoner $RPORT; date; echo "reasoner ready after $(( $(date +%s)-T0 )) s"
+PIDS=()
 for i in "${!FD[@]}"; do
-  # full-system reasoner prompt (also feeds the 2d arm) and the no-lift prompt (3D points written by the VLM)
-  $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_reasoner_${PN[$i]}.log
-  [ "${SKIP_NOLIFT:-0}" = 1 ] || $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 | tee $LOG/ai_arms_nolift_reasoner_${PN[$i]}.log
+  # full-system reasoner prompt (also feeds the 2d arm) and the no-lift prompt (3D points written by the VLM).
+  # trinity: one process per frame dir, all in parallel against the one server (raw outputs are cached per frame, so
+  # frame dirs that are disjoint subsets of one task may share a plan name); the server batches up to --max-num-seqs.
+  ( $PY -m l3d.vlm.plan --arm full   --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 > $LOG/ai_arms_reasoner_${PN[$i]}_$i.log 2>&1
+    [ "${SKIP_NOLIFT:-0}" = 1 ] || $PY -m l3d.vlm.plan --arm nolift --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage reasoner --reasoner-url http://127.0.0.1:$RPORT/v1 > $LOG/ai_arms_nolift_reasoner_${PN[$i]}_$i.log 2>&1 ) &
+  PIDS+=($!)
 done
+for p in "${PIDS[@]}"; do wait $p || { echo "a reasoner process failed (see $LOG/ai_arms_*reasoner_*.log)"; exit 1; }; done
 date; echo "reasoner stages done after $(( $(date +%s)-T0 )) s"
 stop_srv
 else echo "reasoner outputs all cached: skipping the reasoner server"; fi
+# WAIT_POINTER_LOG=<weights download log>: start the pointer server only once its weights are complete (trinity downloads
+# them throttled after the reasoner's, so the reasoner stage can start first)
+if [ -n "${WAIT_POINTER_LOG:-}" ]; then
+  until grep -q "DONE Embodied-R1.5" "$WAIT_POINTER_LOG"; do sleep 60; done; echo "pointer weights complete $(date)"
+fi
 T1=$(date +%s)
 start_srv pointer $PPORT; date; echo "pointer ready after $(( $(date +%s)-T1 )) s"
+PIDS=()
 for i in "${!FD[@]}"; do
-  $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:$PPORT/v1 | tee $LOG/ai_arms_pointer_${PN[$i]}.log
+  $PY -m l3d.vlm.plan --arm full --frames ${FD[$i]} --out $(OUTF ${PN[$i]}) --stage pointer --pointer-url http://127.0.0.1:$PPORT/v1 > $LOG/ai_arms_pointer_${PN[$i]}_$i.log 2>&1 &
+  PIDS+=($!)
 done
+for p in "${PIDS[@]}"; do wait $p || { echo "a pointer process failed (see $LOG/ai_arms_pointer_*.log)"; exit 1; }; done
 date; echo "pointer stages done after $(( $(date +%s)-T1 )) s"
 stop_srv
 for i in "${!FD[@]}"; do
