@@ -1,0 +1,12 @@
+{
+ "F1": {
+  "chunk": "F",
+  "status": "done",
+  "summary": "Screening (20 seed indices per task; place_bread_skillet 80, the expert labels only 39), L3 held-out tasks, planner P, no retraining. 94 units valid in all arms: P oracle 24.5% [16.0, 33.0], P VLM full 11.7% [5.3, 18.1], P VLM 2d 0.0%; P-robust oracle 26.6%; P-robust on VLM plans identical to P. VLM full - 2d +11.7 pp [5.3, 18.1], all from click_alarmclock (11/20 vs 0/20: the 2d press point is on the table plane). No arm succeeds on phone stand (P cannot plan the hover), mouse pad with VLM specs (P does not control orientation; oracle 4/20), bread skillet with VLM specs (all 78 VLM plans omit the expert's skillet move; hover out of reach). VLM plans made on trinity (Qwen3.6-27B-FP8 + Embodied-R1.5, vLLM 0.32.0). F2 cut. Details: results/eval/f1/F1_summary.md.",
+  "table_md": "| task | n | P oracle | P VLM full | P VLM 2d | P-robust oracle |\n|---|---|---|---|---|---|\n| pooled | 94 | 24.5 [16.0, 33.0] | 11.7 [5.3, 18.1] | 0.0 | 26.6 [18.1, 35.1] |\n| click_alarmclock | 18 | 100 | 61.1 [38.9, 83.3] | 0.0 | 100 |\n| place_mouse_pad | 20 | 20.0 [5.0, 40.0] | 0.0 | 0.0 | 20.0 [5.0, 40.0] |\n| place_phone_stand | 17 | 0.0 | 0.0 | 0.0 | 0.0 |\n| place_bread_skillet | 39 | 2.6 [0.0, 7.7] | 0.0 | 0.0 | 7.7 [0.0, 17.9] |\n\nPaired, pooled (pp): VLM full - VLM 2d +11.7 [5.3, 18.1]; oracle - VLM full +12.8 [6.4, 19.1]; P-robust - P on oracle +2.1 [0.0, 5.3], on VLM 0.",
+  "commit": "48c8e85",
+  "branch": "exp/f-lucky",
+  "runner": "Lucky via Claude (trinity)",
+  "updated": "2026-12-01T21:12:18Z"
+ }
+}
