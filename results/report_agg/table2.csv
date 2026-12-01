@@ -1,0 +1,6 @@
+fields (cumulative),n units,success %,CI lo,CI hi,numbers,source
+centre,150,34.0,26.0,42.0,screening,"B2 (L-geom s0, L0, cumulative fields), Lucky (chunk B, trinity)"
+approach,150,40.0,32.0,48.0,screening,"B2 (L-geom s0, L0, cumulative fields), Lucky (chunk B, trinity)"
+closing,150,48.0,40.0,56.0,screening,"B2 (L-geom s0, L0, cumulative fields), Lucky (chunk B, trinity)"
+target,150,54.0,46.0,62.0,screening,"B2 (L-geom s0, L0, cumulative fields), Lucky (chunk B, trinity)"
+all,150,54.0,46.0,62.0,screening,"B2 (L-geom s0, L0, cumulative fields), Lucky (chunk B, trinity)"

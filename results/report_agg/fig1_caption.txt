@@ -1,0 +1,1 @@
+B1 (Lucky, trinity), L0, oracle events with the grasp and press contact points shifted by exactly the given distance in a random 3D direction (l3d/eval/perturb.py), screening, 150 units valid at every noise level; L-blind and L-geom = trained seed 0. Shaded: 95% bootstrap CI.

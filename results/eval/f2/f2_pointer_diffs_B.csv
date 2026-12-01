@@ -1,0 +1,12 @@
+level,a,b,n_paired,diff,ci_lo,ci_hi,excludes_zero,task
+L0,P Embodied-R1.5,P RynnBrain-8B,145,0.027586206896551724,-0.034482758620689655,0.0896551724137931,False,ALL
+L0,P Embodied-R1.5,P RynnBrain-8B,20,0.0,0.0,0.0,False,beat_block_hammer
+L0,P Embodied-R1.5,P RynnBrain-8B,12,-0.08333333333333337,-0.25,0.0,False,click_bell
+L0,P Embodied-R1.5,P RynnBrain-8B,15,0.0,0.0,0.0,False,move_can_pot
+L0,P Embodied-R1.5,P RynnBrain-8B,5,0.0,0.0,0.0,False,pick_diverse_bottles
+L0,P Embodied-R1.5,P RynnBrain-8B,11,0.0,-0.2727272727272727,0.2727272727272727,False,place_bread_basket
+L0,P Embodied-R1.5,P RynnBrain-8B,15,-0.06666666666666665,-0.3333333333333333,0.2,False,place_container_plate
+L0,P Embodied-R1.5,P RynnBrain-8B,20,0.10000000000000003,-0.15,0.35,False,place_empty_cup
+L0,P Embodied-R1.5,P RynnBrain-8B,15,0.3333333333333333,0.13333333333333333,0.6,True,place_object_stand
+L0,P Embodied-R1.5,P RynnBrain-8B,17,0.0,0.0,0.0,False,place_shoe
+L0,P Embodied-R1.5,P RynnBrain-8B,15,-0.06666666666666665,-0.2,0.0,False,press_stapler

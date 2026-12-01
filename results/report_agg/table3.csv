@@ -1,0 +1,5 @@
+executor,VLM arm,episodes,success %,spec failure,execution failure,target not visible,centre err median cm,target err median cm,spec within 2 cm %,numbers,source
+H,full,160,30.0,24,59,14,4.6,1.6,20,screening,"C3, Delta"
+P,2d,160,26.2,42,47,15,7.7,4.9,0,screening,"C3, Delta"
+P,full,160,33.1,33,46,14,4.6,1.6,20,screening,"C3, Delta"
+P,nolift,160,0.0,82,47,17,47.3,43.8,0,screening,"C3, Delta"

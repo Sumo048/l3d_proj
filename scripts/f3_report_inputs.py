@@ -99,6 +99,16 @@ def table4(out):
     wr(os.path.join(out, "table4.csv"), ["task", "arm", "n units", "success %", "CI lo", "CI hi", "numbers", "source"], rows)
 
 
+NOTES = """Built for chunk F3 by Lucky via Claude on 2026-12-01 (branch exp/f-lucky) from the results committed in the repo:
+chunk B and F on trinity (Lucky), chunk A2 round 1 and C3 on Delta. Every row is marked screening (20 seed indices per
+task) or final (100) and names its source. Tables 1, 2, 4 and Figure 1 are trinity; Table 3 is Delta; no table mixes the
+two. Results that were only on Delta when this was built (A1 tables, A2 round 2, D3) are not included; rebuild with
+`python scripts/f3_report_inputs.py && python -m l3d.report.build --agg results/report_agg` once they are committed."""
+FIG1_CAPTION = ("B1 (Lucky, trinity), L0, oracle events with the grasp and press contact points shifted by exactly the given distance in a "
+                "random 3D direction (l3d/eval/perturb.py), screening, 150 units valid at every noise level; L-blind and "
+                "L-geom = trained seed 0. Shaded: 95% bootstrap CI.")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(REPO, "results", "report_agg"))
@@ -106,6 +116,8 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     for f in (table1, fig1, table2, table3, table4):
         f(a.out)
+    open(os.path.join(a.out, "notes.md"), "w").write(NOTES + "\n")
+    open(os.path.join(a.out, "fig1_caption.txt"), "w").write(FIG1_CAPTION + "\n")
 
 
 if __name__ == "__main__":
