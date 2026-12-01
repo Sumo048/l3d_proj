@@ -2,31 +2,31 @@
  "B1": {
   "chunk": "B",
   "status": "done",
-  "summary": "Screening (20 eps/cell; click_bell 50/35), oracle events, trinity v2 models (seed 0). L0, 147 units valid at every noise level, success % at 0/0.5/1/2/4 cm: P 65/63/64/60/40, L-geom 54/51/50/44/36, L-blind 34/34/37/37/25. H2 not supported: L-geom drops faster than L-blind (diff of drops +7.5 pp [1.4, 14.3] at 1 cm, +13.6 [6.8, 20.4] at 2 cm) and is not significantly different from P. L1 (47 units, 8 tasks): same order, nothing significant. G1 at screening: L-geom 54% pass, L-blind 34% fail.",
-  "table_md": "| level | executor | n | 0 cm | 0.5 | 1 | 2 | 4 cm | change at 4 cm (pp) |\n|---|---|---|---|---|---|---|---|---|\n| L0 | P | 147 | 65 | 63 | 64 | 60 | 40 | -25.2 [-32.7, -17.7] |\n| L0 | L-geom | 147 | 54 | 51 | 50 | 44 | 36 | -18.4 [-26.5, -10.9] |\n| L0 | L-blind | 147 | 34 | 34 | 37 | 37 | 25 | -8.8 [-15.0, -2.7] |\n| L1 | P | 47 | 64 | 64 | 62 | 51 | 36 | -27.7 [-40.4, -14.9] |\n| L1 | L-geom | 47 | 53 | 57 | 47 | 51 | 36 | -17.0 [-34.0, 0.0] |\n| L1 | L-blind | 47 | 38 | 40 | 32 | 38 | 28 | -10.6 [-23.4, 2.1] |\n\nDifference of drops vs 0 cm, L0, pp [95% CI] (positive = first executor keeps more):\n| a | b | 0.5 | 1 | 2 | 4 cm |\n|---|---|---|---|---|---|\n| L-blind | L-geom | 3.4 [-1.4, 8.8] | 7.5 [1.4, 14.3] | 13.6 [6.8, 20.4] | 9.5 [0.0, 19.0] |\n| L-geom | P | -1.4 [-6.1, 3.4] | -3.4 [-10.2, 2.7] | -5.4 [-14.3, 3.4] | 6.8 [-4.1, 18.4] |\n| L-blind | P | 2.0 [-2.0, 6.1] | 4.1 [-2.0, 10.2] | 8.2 [1.4, 15.0] | 16.3 [6.8, 25.9] |",
-  "commit": "436e6cd",
+  "summary": "Screening (20 eps/cell; click_bell 50/35), oracle events, trinity v2 models (seed 0). L0, 150 units valid at every noise level, success % at 0/0.5/1/2/4 cm: P 65/63/63/59/39, L-geom 54/51/49/43/36, L-blind 34/34/37/37/25. H2 not supported: L-geom drops faster than L-blind (diff of drops +7.3 pp [1.3, 14.0] at 1 cm, +14.0 [7.3, 20.7] at 2 cm; share kept at 4 cm: L-blind 74%, L-geom 67%, P 60%), not significantly different from P. L1 (47 units): same order, n.s. Updated 2026-12-01: 7 stale rows re-played.",
+  "table_md": "| level | executor | n | 0 cm | 0.5 | 1 | 2 | 4 cm | change at 4 cm (pp) |\n|---|---|---|---|---|---|---|---|---|\n| L0 | P | 150 | 65 | 63 | 63 | 59 | 39 | -26.0 [-34.0, -18.7] |\n| L0 | L-geom | 150 | 54 | 51 | 49 | 43 | 36 | -18.0 [-26.0, -10.0] |\n| L0 | L-blind | 150 | 34 | 34 | 37 | 37 | 25 | -8.7 [-14.7, -3.3] |\n| L1 | P | 47 | 64 | 64 | 62 | 51 | 36 | -27.7 [-40.4, -14.9] |\n| L1 | L-geom | 47 | 53 | 57 | 47 | 51 | 36 | -17.0 [-34.0, 0.0] |\n| L1 | L-blind | 47 | 38 | 40 | 32 | 38 | 28 | -10.6 [-23.4, 2.1] |\n\nDifference of drops vs 0 cm, L0, pp [95% CI] (positive = first executor keeps more):\n| a | b | 0.5 | 1 | 2 | 4 cm |\n|---|---|---|---|---|---|\n| L-blind | L-geom | 3.3 [-1.3, 8.7] | 7.3 [1.3, 14.0] | 14.0 [7.3, 20.7] | 9.3 [-0.7, 18.7] |\n| L-geom | P | -0.7 [-6.0, 4.7] | -2.7 [-9.3, 3.3] | -4.7 [-13.3, 4.0] | 8.0 [-3.3, 19.3] |\n| L-blind | P | 2.7 [-2.0, 7.3] | 4.7 [-1.3, 10.7] | 9.3 [2.7, 16.7] | 17.3 [7.3, 27.3] |",
+  "commit": "9c906db",
   "branch": "exp/b-lucky",
   "runner": "Lucky via Claude (trinity)",
-  "updated": "2026-11-29T19:51:00Z"
+  "updated": "2026-12-01T22:21:46Z"
  },
  "B2": {
   "chunk": "B",
   "status": "done",
-  "summary": "Screening (20 eps/cell; click_bell 50), L-geom s0, L0, 0 cm, oracle, 150 units paired across levels. Cumulative fields: centre 34%, +approach 40%, +closing axis 48%, +target 54%, all (adds waypoints; = B1 0 cm cell) 54%. Gain per added field: approach +6 pp [0, 12] (n.s.), closing axis +8 [2, 14], target +6 [0.7, 11.3]. Waypoints change no unit's outcome. Per-task tables in results/eval/b2/b2_fields.md.",
+  "summary": "Screening, L-geom s0, L0, 0 cm, oracle, 150 units. Cumulative fields: centre 34%, +approach 40%, +closing axis 48%, +target 54%. Gain: approach +6 pp [0, 12] (n.s.), closing axis +8 [2, 14], target +6 [0.7, 11.3]. The 'all' row (54%) duplicates 'target': the oracle labels contain no waypoints, so both levels give identical policy inputs; it says nothing about waypoints. Model trained with field dropout p=0.2, so this measures coping with withheld fields.",
   "table_md": "| fields (cumulative) | n | success % |\n|---|---|---|\n| centre | 150 | 34.0 [26.0, 42.0] |\n| approach | 150 | 40.0 [32.0, 48.0] |\n| closing | 150 | 48.0 [40.0, 56.0] |\n| target | 150 | 54.0 [46.0, 62.0] |\n| all | 150 | 54.0 [46.0, 62.0] |\n\n| step | n | gain (pp) | CI excludes 0 |\n|---|---|---|---|\n| centre -> approach | 150 | 6.0 [0.0, 12.0] | no |\n| approach -> closing | 150 | 8.0 [2.0, 14.0] | yes |\n| closing -> target | 150 | 6.0 [0.7, 11.3] | yes |\n| target -> all | 150 | 0.0 [0.0, 0.0] | no |",
-  "commit": "436e6cd",
+  "commit": "9c906db",
   "branch": "exp/b-lucky",
   "runner": "Lucky via Claude (trinity)",
-  "updated": "2026-12-01T01:42:00Z"
+  "updated": "2026-12-01T22:21:46Z"
  },
  "B3": {
   "chunk": "B",
   "status": "done",
-  "summary": "Final (100 seed indices; click_bell 250), L0, 0 cm, oracle, 677 valid units. P 66.8% [63.4, 70.2]; L-geom over training seeds 0-2 36.2% [16.1, 49.4] (bootstrap over units and seeds); L-geom - P = -30.6 pp [-50.5, -17.0]. Per seed: s0 48.6%, s1 15.7%, s2 44.3% (same best val MSE). The G1 screening pass (54%) is not confirmed at 100 episodes. Trinity runs higher than Delta on the same seeds (expert 96% vs ~88%); cause unexplained.",
-  "table_md": "| executor | n units | model seeds | success % |\n|---|---|---|---|\n| L-geom | 677 | 3 | 36.2 [16.1, 49.4] |\n| P | 677 | 1 | 66.8 [63.4, 70.2] |\n| L-geom s0 / s1 / s2 | 677 | 1 each | 48.6 / 15.7 / 44.3 |\n\nPaired L-geom (3 seeds) - P: -30.6 pp [-50.5, -17.0].\n\n| task | n | P % | L-geom % (3 seeds) |\n|---|---|---|---|\n| beat_block_hammer | 70 | 47 | 9.5 [1.4, 20.0] |\n| click_bell | 127 | 100 | 74.0 [41.7, 94.8] |\n| move_can_pot | 68 | 0 | 18.1 [0.0, 35.3] |\n| pick_diverse_bottles | 19 | 95 | 29.8 [8.8, 56.1] |\n| place_bread_basket | 54 | 19 | 15.4 [6.8, 25.9] |\n| place_container_plate | 57 | 88 | 42.7 [14.0, 66.7] |\n| place_empty_cup | 87 | 100 | 16.9 [4.6, 29.9] |\n| place_object_stand | 57 | 98 | 30.4 [10.5, 49.1] |\n| place_shoe | 72 | 7 | 27.3 [13.0, 41.2] |\n| press_stapler | 66 | 100 | 63.6 [25.8, 89.4] |",
-  "commit": "436e6cd",
+  "summary": "Final (100 seed indices; click_bell 250), L0, 0 cm, oracle, 704 valid units. P 65.5 [61.9, 69.0]; L-geom over training seeds 0-2 35.2 [15.6, 48.0]; L-geom - P = -30.3 [-49.6, -17.0] pp. Per seed: s0 47.3%, s1 15.2%, s2 43.2% (same val MSE; the CI is their spread). G1 screening pass not confirmed at 100 eps. Re-aggregated 2026-12-01 after re-playing 36 stale rows (was 677 units). Do not compare with Delta numbers.",
+  "table_md": "| executor | n units | model seeds | success % |\n|---|---|---|---|\n| L-geom | 704 | 3 | 35.2 [15.6, 48.0] |\n| P | 704 | 1 | 65.5 [61.9, 69.0] |\n| L-geom s0 / s1 / s2 | 704 | 1 each | 47.3 / 15.2 / 43.2 |\n\nPaired L-geom (3 seeds) - P: -30.3 [-49.6, -17.0] pp.\n\n| task | n | P % | L-geom % (3 seeds) |\n|---|---|---|---|\n| beat_block_hammer | 86 | 47 | 10.1 [1.2, 19.8] |\n| click_bell | 127 | 100 | 74.0 [41.7, 94.8] |\n| move_can_pot | 69 | 0 | 17.9 [0.0, 34.8] |\n| pick_diverse_bottles | 20 | 95 | 28.3 [8.3, 55.0] |\n| place_bread_basket | 56 | 18 | 14.9 [6.5, 25.0] |\n| place_container_plate | 57 | 88 | 42.7 [14.0, 66.7] |\n| place_empty_cup | 87 | 100 | 16.9 [4.6, 29.9] |\n| place_object_stand | 58 | 98 | 30.5 [12.1, 48.3] |\n| place_shoe | 78 | 6 | 26.1 [12.8, 39.7] |\n| press_stapler | 66 | 100 | 63.6 [25.8, 89.4] |",
+  "commit": "9c906db",
   "branch": "exp/b-lucky",
   "runner": "Lucky via Claude (trinity)",
-  "updated": "2026-12-01T01:42:00Z"
+  "updated": "2026-12-01T22:21:46Z"
  }
 }

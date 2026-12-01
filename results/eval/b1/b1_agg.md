@@ -2,10 +2,10 @@
 
 | level | noise_cm | fields | plan_source | task | executor | n | n_model_seeds | success |
 |---|---|---|---|---|---|---|---|---|
-| L0 | 0.0 | all | oracle | beat_block_hammer | E | 16 | 1 | 87.5 [68.8, 100.0] |
-| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | 16 | 1 | 12.5 [0.0, 31.2] |
-| L0 | 0.0 | all | oracle | beat_block_hammer | L-geom | 16 | 1 | 18.8 [0.0, 37.5] |
-| L0 | 0.0 | all | oracle | beat_block_hammer | P | 16 | 1 | 50.0 [25.0, 75.0] |
+| L0 | 0.0 | all | oracle | beat_block_hammer | E | 18 | 1 | 88.9 [72.2, 100.0] |
+| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | 18 | 1 | 11.1 [0.0, 27.8] |
+| L0 | 0.0 | all | oracle | beat_block_hammer | L-geom | 18 | 1 | 16.7 [0.0, 33.3] |
+| L0 | 0.0 | all | oracle | beat_block_hammer | P | 18 | 1 | 55.6 [33.3, 77.8] |
 | L0 | 0.0 | all | oracle | click_bell | E | 27 | 1 | 100.0 [100.0, 100.0] |
 | L0 | 0.0 | all | oracle | click_bell | L-blind | 27 | 1 | 92.6 [81.5, 100.0] |
 | L0 | 0.0 | all | oracle | click_bell | L-geom | 27 | 1 | 96.3 [88.9, 100.0] |
@@ -34,17 +34,17 @@
 | L0 | 0.0 | all | oracle | place_object_stand | L-blind | 15 | 1 | 33.3 [13.3, 60.0] |
 | L0 | 0.0 | all | oracle | place_object_stand | L-geom | 15 | 1 | 66.7 [40.0, 86.7] |
 | L0 | 0.0 | all | oracle | place_object_stand | P | 15 | 1 | 100.0 [100.0, 100.0] |
-| L0 | 0.0 | all | oracle | place_shoe | E | 16 | 1 | 100.0 [100.0, 100.0] |
-| L0 | 0.0 | all | oracle | place_shoe | L-blind | 16 | 1 | 6.2 [0.0, 18.8] |
-| L0 | 0.0 | all | oracle | place_shoe | L-geom | 16 | 1 | 50.0 [25.0, 75.0] |
-| L0 | 0.0 | all | oracle | place_shoe | P | 16 | 1 | 0.0 [0.0, 0.0] |
+| L0 | 0.0 | all | oracle | place_shoe | E | 17 | 1 | 100.0 [100.0, 100.0] |
+| L0 | 0.0 | all | oracle | place_shoe | L-blind | 17 | 1 | 11.8 [0.0, 29.4] |
+| L0 | 0.0 | all | oracle | place_shoe | L-geom | 17 | 1 | 52.9 [29.4, 76.5] |
+| L0 | 0.0 | all | oracle | place_shoe | P | 17 | 1 | 0.0 [0.0, 0.0] |
 | L0 | 0.0 | all | oracle | press_stapler | E | 13 | 1 | 100.0 [100.0, 100.0] |
 | L0 | 0.0 | all | oracle | press_stapler | L-blind | 13 | 1 | 61.5 [30.8, 84.6] |
 | L0 | 0.0 | all | oracle | press_stapler | L-geom | 13 | 1 | 100.0 [100.0, 100.0] |
 | L0 | 0.0 | all | oracle | press_stapler | P | 13 | 1 | 100.0 [100.0, 100.0] |
-| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | 17 | 1 | 11.8 [0.0, 29.4] |
-| L0 | 0.5 | all | oracle | beat_block_hammer | L-geom | 17 | 1 | 11.8 [0.0, 29.4] |
-| L0 | 0.5 | all | oracle | beat_block_hammer | P | 17 | 1 | 29.4 [11.8, 52.9] |
+| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | 18 | 1 | 11.1 [0.0, 27.8] |
+| L0 | 0.5 | all | oracle | beat_block_hammer | L-geom | 18 | 1 | 11.1 [0.0, 27.8] |
+| L0 | 0.5 | all | oracle | beat_block_hammer | P | 18 | 1 | 33.3 [11.1, 55.6] |
 | L0 | 0.5 | all | oracle | click_bell | L-blind | 27 | 1 | 88.9 [77.8, 100.0] |
 | L0 | 0.5 | all | oracle | click_bell | L-geom | 27 | 1 | 96.3 [88.9, 100.0] |
 | L0 | 0.5 | all | oracle | click_bell | P | 27 | 1 | 100.0 [100.0, 100.0] |
@@ -66,9 +66,9 @@
 | L0 | 0.5 | all | oracle | place_object_stand | L-blind | 15 | 1 | 40.0 [13.3, 66.7] |
 | L0 | 0.5 | all | oracle | place_object_stand | L-geom | 15 | 1 | 66.7 [40.0, 86.7] |
 | L0 | 0.5 | all | oracle | place_object_stand | P | 15 | 1 | 100.0 [100.0, 100.0] |
-| L0 | 0.5 | all | oracle | place_shoe | L-blind | 16 | 1 | 6.2 [0.0, 18.8] |
-| L0 | 0.5 | all | oracle | place_shoe | L-geom | 16 | 1 | 50.0 [25.0, 75.0] |
-| L0 | 0.5 | all | oracle | place_shoe | P | 16 | 1 | 0.0 [0.0, 0.0] |
+| L0 | 0.5 | all | oracle | place_shoe | L-blind | 17 | 1 | 11.8 [0.0, 29.4] |
+| L0 | 0.5 | all | oracle | place_shoe | L-geom | 17 | 1 | 52.9 [29.4, 76.5] |
+| L0 | 0.5 | all | oracle | place_shoe | P | 17 | 1 | 0.0 [0.0, 0.0] |
 | L0 | 0.5 | all | oracle | press_stapler | L-blind | 13 | 1 | 61.5 [30.8, 84.6] |
 | L0 | 0.5 | all | oracle | press_stapler | L-geom | 13 | 1 | 100.0 [100.0, 100.0] |
 | L0 | 0.5 | all | oracle | press_stapler | P | 13 | 1 | 100.0 [100.0, 100.0] |
@@ -96,9 +96,9 @@
 | L0 | 1.0 | all | oracle | place_object_stand | L-blind | 15 | 1 | 40.0 [13.3, 66.7] |
 | L0 | 1.0 | all | oracle | place_object_stand | L-geom | 15 | 1 | 60.0 [33.3, 86.7] |
 | L0 | 1.0 | all | oracle | place_object_stand | P | 15 | 1 | 100.0 [100.0, 100.0] |
-| L0 | 1.0 | all | oracle | place_shoe | L-blind | 16 | 1 | 12.5 [0.0, 31.2] |
-| L0 | 1.0 | all | oracle | place_shoe | L-geom | 16 | 1 | 37.5 [12.5, 62.5] |
-| L0 | 1.0 | all | oracle | place_shoe | P | 16 | 1 | 0.0 [0.0, 0.0] |
+| L0 | 1.0 | all | oracle | place_shoe | L-blind | 17 | 1 | 17.6 [0.0, 35.3] |
+| L0 | 1.0 | all | oracle | place_shoe | L-geom | 17 | 1 | 41.2 [17.6, 64.7] |
+| L0 | 1.0 | all | oracle | place_shoe | P | 17 | 1 | 0.0 [0.0, 0.0] |
 | L0 | 1.0 | all | oracle | press_stapler | L-blind | 13 | 1 | 61.5 [30.8, 84.6] |
 | L0 | 1.0 | all | oracle | press_stapler | L-geom | 13 | 1 | 84.6 [61.5, 100.0] |
 | L0 | 1.0 | all | oracle | press_stapler | P | 13 | 1 | 100.0 [100.0, 100.0] |
@@ -126,9 +126,9 @@
 | L0 | 2.0 | all | oracle | place_object_stand | L-blind | 15 | 1 | 46.7 [20.0, 73.3] |
 | L0 | 2.0 | all | oracle | place_object_stand | L-geom | 15 | 1 | 26.7 [6.7, 53.3] |
 | L0 | 2.0 | all | oracle | place_object_stand | P | 15 | 1 | 86.7 [66.7, 100.0] |
-| L0 | 2.0 | all | oracle | place_shoe | L-blind | 16 | 1 | 6.2 [0.0, 18.8] |
-| L0 | 2.0 | all | oracle | place_shoe | L-geom | 16 | 1 | 50.0 [25.0, 75.0] |
-| L0 | 2.0 | all | oracle | place_shoe | P | 16 | 1 | 0.0 [0.0, 0.0] |
+| L0 | 2.0 | all | oracle | place_shoe | L-blind | 17 | 1 | 11.8 [0.0, 29.4] |
+| L0 | 2.0 | all | oracle | place_shoe | L-geom | 17 | 1 | 47.1 [23.5, 70.6] |
+| L0 | 2.0 | all | oracle | place_shoe | P | 17 | 1 | 0.0 [0.0, 0.0] |
 | L0 | 2.0 | all | oracle | press_stapler | L-blind | 13 | 1 | 69.2 [46.2, 92.3] |
 | L0 | 2.0 | all | oracle | press_stapler | L-geom | 13 | 1 | 92.3 [76.9, 100.0] |
 | L0 | 2.0 | all | oracle | press_stapler | P | 13 | 1 | 100.0 [100.0, 100.0] |
@@ -295,12 +295,12 @@
 
 | level | noise_cm | fields | plan_source | task | a | b | n_paired | diff | CI excludes 0 |
 |---|---|---|---|---|---|---|---|---|---|
-| L0 | 0.0 | all | oracle | beat_block_hammer | E | L-blind | 16 | 75.0 [50.0, 93.8] | yes |
-| L0 | 0.0 | all | oracle | beat_block_hammer | E | L-geom | 16 | 68.8 [37.5, 93.8] | yes |
-| L0 | 0.0 | all | oracle | beat_block_hammer | E | P | 16 | 37.5 [6.2, 68.8] | yes |
-| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | L-geom | 16 | -6.2 [-31.2, 18.8] | no |
-| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | P | 16 | -37.5 [-68.8, -6.2] | yes |
-| L0 | 0.0 | all | oracle | beat_block_hammer | L-geom | P | 16 | -31.2 [-62.5, 0.0] | no |
+| L0 | 0.0 | all | oracle | beat_block_hammer | E | L-blind | 18 | 77.8 [55.6, 94.4] | yes |
+| L0 | 0.0 | all | oracle | beat_block_hammer | E | L-geom | 18 | 72.2 [44.4, 94.4] | yes |
+| L0 | 0.0 | all | oracle | beat_block_hammer | E | P | 18 | 33.3 [5.6, 61.1] | yes |
+| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | L-geom | 18 | -5.6 [-27.8, 16.7] | no |
+| L0 | 0.0 | all | oracle | beat_block_hammer | L-blind | P | 18 | -44.4 [-72.2, -16.7] | yes |
+| L0 | 0.0 | all | oracle | beat_block_hammer | L-geom | P | 18 | -38.9 [-66.7, -5.6] | yes |
 | L0 | 0.0 | all | oracle | click_bell | E | L-blind | 27 | 7.4 [0.0, 18.5] | no |
 | L0 | 0.0 | all | oracle | click_bell | E | L-geom | 27 | 3.7 [0.0, 11.1] | no |
 | L0 | 0.0 | all | oracle | click_bell | E | P | 27 | 0.0 [0.0, 0.0] | no |
@@ -343,21 +343,21 @@
 | L0 | 0.0 | all | oracle | place_object_stand | L-blind | L-geom | 15 | -33.3 [-60.0, -13.3] | yes |
 | L0 | 0.0 | all | oracle | place_object_stand | L-blind | P | 15 | -66.7 [-86.7, -40.0] | yes |
 | L0 | 0.0 | all | oracle | place_object_stand | L-geom | P | 15 | -33.3 [-60.0, -13.3] | yes |
-| L0 | 0.0 | all | oracle | place_shoe | E | L-blind | 16 | 93.8 [81.2, 100.0] | yes |
-| L0 | 0.0 | all | oracle | place_shoe | E | L-geom | 16 | 50.0 [25.0, 75.0] | yes |
-| L0 | 0.0 | all | oracle | place_shoe | E | P | 16 | 100.0 [100.0, 100.0] | yes |
-| L0 | 0.0 | all | oracle | place_shoe | L-blind | L-geom | 16 | -43.8 [-68.8, -18.8] | yes |
-| L0 | 0.0 | all | oracle | place_shoe | L-blind | P | 16 | 6.2 [0.0, 18.8] | no |
-| L0 | 0.0 | all | oracle | place_shoe | L-geom | P | 16 | 50.0 [25.0, 75.0] | yes |
+| L0 | 0.0 | all | oracle | place_shoe | E | L-blind | 17 | 88.2 [70.6, 100.0] | yes |
+| L0 | 0.0 | all | oracle | place_shoe | E | L-geom | 17 | 47.1 [23.5, 70.6] | yes |
+| L0 | 0.0 | all | oracle | place_shoe | E | P | 17 | 100.0 [100.0, 100.0] | yes |
+| L0 | 0.0 | all | oracle | place_shoe | L-blind | L-geom | 17 | -41.2 [-64.7, -17.6] | yes |
+| L0 | 0.0 | all | oracle | place_shoe | L-blind | P | 17 | 11.8 [0.0, 29.4] | no |
+| L0 | 0.0 | all | oracle | place_shoe | L-geom | P | 17 | 52.9 [29.4, 76.5] | yes |
 | L0 | 0.0 | all | oracle | press_stapler | E | L-blind | 13 | 38.5 [15.4, 69.2] | yes |
 | L0 | 0.0 | all | oracle | press_stapler | E | L-geom | 13 | 0.0 [0.0, 0.0] | no |
 | L0 | 0.0 | all | oracle | press_stapler | E | P | 13 | 0.0 [0.0, 0.0] | no |
 | L0 | 0.0 | all | oracle | press_stapler | L-blind | L-geom | 13 | -38.5 [-69.2, -15.4] | yes |
 | L0 | 0.0 | all | oracle | press_stapler | L-blind | P | 13 | -38.5 [-69.2, -15.4] | yes |
 | L0 | 0.0 | all | oracle | press_stapler | L-geom | P | 13 | 0.0 [0.0, 0.0] | no |
-| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | L-geom | 17 | 0.0 [-17.6, 17.6] | no |
-| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | P | 17 | -17.6 [-41.2, 5.9] | no |
-| L0 | 0.5 | all | oracle | beat_block_hammer | L-geom | P | 17 | -17.6 [-47.1, 11.8] | no |
+| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | L-geom | 18 | 0.0 [-16.7, 16.7] | no |
+| L0 | 0.5 | all | oracle | beat_block_hammer | L-blind | P | 18 | -22.2 [-44.4, 0.0] | no |
+| L0 | 0.5 | all | oracle | beat_block_hammer | L-geom | P | 18 | -22.2 [-50.0, 5.6] | no |
 | L0 | 0.5 | all | oracle | click_bell | L-blind | L-geom | 27 | -7.4 [-22.2, 7.4] | no |
 | L0 | 0.5 | all | oracle | click_bell | L-blind | P | 27 | -11.1 [-22.2, 0.0] | no |
 | L0 | 0.5 | all | oracle | click_bell | L-geom | P | 27 | -3.7 [-11.1, 0.0] | no |
@@ -379,9 +379,9 @@
 | L0 | 0.5 | all | oracle | place_object_stand | L-blind | L-geom | 15 | -26.7 [-53.3, 0.0] | no |
 | L0 | 0.5 | all | oracle | place_object_stand | L-blind | P | 15 | -60.0 [-86.7, -33.3] | yes |
 | L0 | 0.5 | all | oracle | place_object_stand | L-geom | P | 15 | -33.3 [-60.0, -13.3] | yes |
-| L0 | 0.5 | all | oracle | place_shoe | L-blind | L-geom | 16 | -43.8 [-68.8, -12.5] | yes |
-| L0 | 0.5 | all | oracle | place_shoe | L-blind | P | 16 | 6.2 [0.0, 18.8] | no |
-| L0 | 0.5 | all | oracle | place_shoe | L-geom | P | 16 | 50.0 [25.0, 75.0] | yes |
+| L0 | 0.5 | all | oracle | place_shoe | L-blind | L-geom | 17 | -41.2 [-70.6, -11.8] | yes |
+| L0 | 0.5 | all | oracle | place_shoe | L-blind | P | 17 | 11.8 [0.0, 29.4] | no |
+| L0 | 0.5 | all | oracle | place_shoe | L-geom | P | 17 | 52.9 [29.4, 76.5] | yes |
 | L0 | 0.5 | all | oracle | press_stapler | L-blind | L-geom | 13 | -38.5 [-69.2, -15.4] | yes |
 | L0 | 0.5 | all | oracle | press_stapler | L-blind | P | 13 | -38.5 [-69.2, -15.4] | yes |
 | L0 | 0.5 | all | oracle | press_stapler | L-geom | P | 13 | 0.0 [0.0, 0.0] | no |
@@ -409,9 +409,9 @@
 | L0 | 1.0 | all | oracle | place_object_stand | L-blind | L-geom | 15 | -20.0 [-46.7, 6.7] | no |
 | L0 | 1.0 | all | oracle | place_object_stand | L-blind | P | 15 | -60.0 [-86.7, -33.3] | yes |
 | L0 | 1.0 | all | oracle | place_object_stand | L-geom | P | 15 | -40.0 [-66.7, -13.3] | yes |
-| L0 | 1.0 | all | oracle | place_shoe | L-blind | L-geom | 16 | -25.0 [-56.2, 6.2] | no |
-| L0 | 1.0 | all | oracle | place_shoe | L-blind | P | 16 | 12.5 [0.0, 31.2] | no |
-| L0 | 1.0 | all | oracle | place_shoe | L-geom | P | 16 | 37.5 [12.5, 62.5] | yes |
+| L0 | 1.0 | all | oracle | place_shoe | L-blind | L-geom | 17 | -23.5 [-52.9, 5.9] | no |
+| L0 | 1.0 | all | oracle | place_shoe | L-blind | P | 17 | 17.6 [0.0, 35.3] | no |
+| L0 | 1.0 | all | oracle | place_shoe | L-geom | P | 17 | 41.2 [17.6, 64.7] | yes |
 | L0 | 1.0 | all | oracle | press_stapler | L-blind | L-geom | 13 | -23.1 [-53.8, 7.7] | no |
 | L0 | 1.0 | all | oracle | press_stapler | L-blind | P | 13 | -38.5 [-69.2, -15.4] | yes |
 | L0 | 1.0 | all | oracle | press_stapler | L-geom | P | 13 | -15.4 [-38.5, 0.0] | no |
@@ -439,9 +439,9 @@
 | L0 | 2.0 | all | oracle | place_object_stand | L-blind | L-geom | 15 | 20.0 [-6.7, 46.7] | no |
 | L0 | 2.0 | all | oracle | place_object_stand | L-blind | P | 15 | -40.0 [-66.7, -6.7] | yes |
 | L0 | 2.0 | all | oracle | place_object_stand | L-geom | P | 15 | -60.0 [-86.7, -33.3] | yes |
-| L0 | 2.0 | all | oracle | place_shoe | L-blind | L-geom | 16 | -43.8 [-68.8, -18.8] | yes |
-| L0 | 2.0 | all | oracle | place_shoe | L-blind | P | 16 | 6.2 [0.0, 18.8] | no |
-| L0 | 2.0 | all | oracle | place_shoe | L-geom | P | 16 | 50.0 [25.0, 75.0] | yes |
+| L0 | 2.0 | all | oracle | place_shoe | L-blind | L-geom | 17 | -35.3 [-64.7, -5.9] | yes |
+| L0 | 2.0 | all | oracle | place_shoe | L-blind | P | 17 | 11.8 [0.0, 29.4] | no |
+| L0 | 2.0 | all | oracle | place_shoe | L-geom | P | 17 | 47.1 [23.5, 70.6] | yes |
 | L0 | 2.0 | all | oracle | press_stapler | L-blind | L-geom | 13 | -23.1 [-53.8, 7.7] | no |
 | L0 | 2.0 | all | oracle | press_stapler | L-blind | P | 13 | -30.8 [-53.8, -7.7] | yes |
 | L0 | 2.0 | all | oracle | press_stapler | L-geom | P | 13 | -7.7 [-23.1, 0.0] | no |
