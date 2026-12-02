@@ -18,9 +18,13 @@ from l3d.events import ContactEvent, strip_meta
 
 
 class SimBackend:
-    def __init__(self, env, executors: Dict[str, object], max_steps_per_skill: int = 400, skill_wall_s: float = 240.0):
+    def __init__(self, env, executors: Dict[str, object], max_steps_per_skill: int = 400, skill_wall_s: float = 240.0,
+                 on_segment=None):
         self.env, self.executors = env, executors
         self.max_steps, self.skill_wall_s = max_steps_per_skill, skill_wall_s
+        # on_segment: HARNESS callback after every executor segment (rollout_reactive latches the evaluation flag there,
+        # as l3d.eval.rollout.run_episode does for one-shot). Nothing it does is returned to the agent.
+        self.on_segment = on_segment
 
     def head_frame(self) -> Frame:
         from l3d.vlm.sim_frames import head_rgb_depth
@@ -59,6 +63,8 @@ class SimBackend:
                         env.take_action(a, action_type="qpos")
                         if env.take_action_cnt >= limit:
                             return "timeout"
+                elif ex.error is None and self.on_segment is not None:
+                    self.on_segment()
             return f"failed:{ex.error}" if ex.error else "done"
         finally:
             env.plan_success = True

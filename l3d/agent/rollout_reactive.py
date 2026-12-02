@@ -50,7 +50,13 @@ def run_reactive_episode(env, args, backend_executors: Dict[str, object], a, tas
             return row
         if a.gif_dir:
             recorder = recorder_factory(env, task, level, seed_idx, a)
-        backend = SimBackend(env, backend_executors, a.max_steps_per_skill, a.skill_wall_s)
+        def latch_success():  # evaluation only, never shown to the agent: same per-segment check as one-shot
+            try:              # (l3d.eval.rollout.run_episode), so a momentary success (a press at the bottom of its
+                if env.plan_success and env.check_success():  # stroke) counts in both arms
+                    env.eval_success = True
+            except Exception:  # noqa: BLE001
+                pass
+        backend = SimBackend(env, backend_executors, a.max_steps_per_skill, a.skill_wall_s, on_segment=latch_success)
         tb = Toolbox(backend, pointer, a.executor, a.allow_success_check, log=lambda s: print("  " + s, flush=True))
         ctl = Controller(reasoner, tb, instruction, a.max_turns, a.max_wall_s, trace_path,
                          on_step=recorder and recorder.on_step, on_start=recorder and recorder.on_start,
