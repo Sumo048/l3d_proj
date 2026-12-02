@@ -75,14 +75,20 @@ def main():
     ap.add_argument("--episodes", default="", help="task:seed,task:seed (overrides --tasks/--seed)")
     ap.add_argument("--ckpt", default=None, help="learned skill checkpoint for H / L-* executors")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--level", default="L0", help="L2 = RoboTwin demo_randomized (random background/table texture, "
+                                                  "cluttered table, random light, table height +-3 cm)")
+    ap.add_argument("--p_robust", action="store_true", help="planner fallbacks + held-point tracking (A2 round 2)")
+    ap.add_argument("--oracle_place_ref", default="start", choices=["start", "rest"])
+    ap.add_argument("--still", action="store_true", help="also save one head-camera PNG per episode (no caption)")
     a = ap.parse_args()
     from l3d.eval import rollout as R
+    R.ORACLE_PLACE_REF = a.oracle_place_ref
     os.makedirs(a.out, exist_ok=True)
     eps = ([(e.split(":")[0], int(e.split(":")[1])) for e in a.episodes.split(",")] if a.episodes
            else [(t, a.seed) for t in a.tasks.split(",")])
-    tag = "oracle" if a.plan_source == "oracle" else f"vlm-{a.vlm_arm}"
+    tag = ("oracle" if a.plan_source == "oracle" else f"vlm-{a.vlm_arm}") + ("" if a.level == "L0" else f"_{a.level}")
     for exname in a.executors.split(","):
-        ex = R.build_executor(exname, a.ckpt, "cuda")
+        ex = R.build_executor(exname, a.ckpt, "cuda", a.p_robust)
         flags = dict(getattr(ex, "obs_flags", {}))
         for task, seed in eps:
             path = os.path.join(a.out, f"{task}_{exname}_{tag}_s{seed}.gif")
@@ -95,8 +101,8 @@ def main():
                 sink = []
                 install_recorder()
                 _REC.update(env=env, sink=sink, n=0)
-                args = R.build_env_args(task, "L0", flags, camera=True)
-                row = R.run_episode(env, args, ex, task, "L0", R.SEED_BASE["L0"] + seed, a.plan_source, 0.0, "all",
+                args = R.build_env_args(task, a.level, flags, camera=True)
+                row = R.run_episode(env, args, ex, task, a.level, R.SEED_BASE[a.level] + seed, a.plan_source, 0.0, "all",
                                     seed, a.wall_limit_s, a.vlm_arm, False,
                                     f"{task}_L0{a.vlm_plan_suffix}" if a.plan_source == "vlm" else None)
                 n = len(sink)
@@ -105,8 +111,11 @@ def main():
                             {"full": "VLM spec, pointer + depth lift", "nolift": "VLM spec, VLM writes 3D (no lift)",
                              "2d": "VLM spec, pointer on table plane (2D only)"}[a.vlm_arm])
                     label = "expert (RoboTwin scripted)" if exname == "E" else f"{exname} on {spec}"
+                    scene = "randomised scene" if a.level == "L2" else a.level
                     save_gif(sink, path, f"{task} · {label}",
-                             f"seed {seed} · L0 · success={row.get('success')} · err={str(row.get('error'))[:40]}")
+                             f"seed {seed} · {scene} · success={row.get('success')} · err={str(row.get('error'))[:40]}")
+                    if a.still:  # one clean frame, ~60% through the episode (object in hand / at the target)
+                        Image.fromarray(sink[min(n - 1, int(0.6 * n))]).save(path[:-4] + "_still.png")
                 print(f"GIF {task} {exname} frames={n} success={row.get('success')} err={row.get('error')} "
                       f"wall={time.time() - t0:.0f}s -> {path if n else 'none'}", flush=True)
             except Exception as e:  # noqa: BLE001
