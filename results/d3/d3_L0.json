@@ -1,0 +1,58 @@
+{
+ "move_can_pot": {
+  "full": [
+   0,
+   15
+  ],
+  "two_d": [
+   0,
+   15
+  ],
+  "oracle": "9/15",
+  "gate": false
+ },
+ "place_bread_basket": {
+  "full": [
+   0,
+   11
+  ],
+  "two_d": [
+   0,
+   11
+  ],
+  "oracle": "2/11",
+  "gate": false
+ },
+ "pick_diverse_bottles": {
+  "full": [
+   0,
+   5
+  ],
+  "two_d": [
+   0,
+   5
+  ],
+  "oracle": "4/4",
+  "gate": true
+ },
+ "beat_block_hammer": {
+  "full": [
+   0,
+   20
+  ],
+  "two_d": [
+   2,
+   20
+  ],
+  "oracle": "9/17",
+  "gate": false
+ },
+ "_all": {
+  "n": 51,
+  "mean_diff": -0.0392156862745098,
+  "ci95": [
+   -0.09803921568627451,
+   0.0
+  ]
+ }
+}
