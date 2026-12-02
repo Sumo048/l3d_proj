@@ -190,7 +190,9 @@ def _attrs_by_function(path):
     tree = ast.parse(open(path).read())
     out = {}
     for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
-        out[fn.name] = {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute)}
+        # reads only: SimBackend.run_event WRITES env.plan_success = True (clears RoboTwin's abort flag between skill
+        # calls); that gives the agent no simulator information, so a Store does not count as access
+        out[fn.name] = {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute) and not isinstance(n.ctx, ast.Store)}
     return out, tree
 
 

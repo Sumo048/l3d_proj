@@ -40,19 +40,28 @@ class SimBackend:
         env, ex = self.env, self.executors[executor]
         limit = getattr(env, "step_lim", None) or 1000
         t0 = time.time()
-        ex.reset(env, strip_meta([event]))
-        n = 0
-        while not ex.done:
-            if time.time() - t0 > self.skill_wall_s or n >= self.max_steps:
-                return "timeout"
-            chunk = ex.step(env.get_obs() if ex.needs_obs else None)
-            n += 1
-            if chunk is not None:
-                for a in chunk:
-                    env.take_action(a, action_type="qpos")
-                    if env.take_action_cnt >= limit:
-                        return "timeout"
-        return f"failed:{ex.error}" if ex.error else "done"
+        # RoboTwin's Base_Task.move() returns False at once while env.plan_success is False, and nothing resets it, so
+        # after one failed skill every later skill call failed at its first motion (2026-12-02, grogu: retries ended in
+        # plan_fail:close_for_press in 0.08 s). A failed plan does not move the arm (same reasoning as the P executor's
+        # own retries), so each skill call starts with a clean flag and leaves one behind for the final world-state
+        # success check.
+        env.plan_success = True
+        try:
+            ex.reset(env, strip_meta([event]))
+            n = 0
+            while not ex.done:
+                if time.time() - t0 > self.skill_wall_s or n >= self.max_steps:
+                    return "timeout"
+                chunk = ex.step(env.get_obs() if ex.needs_obs else None)
+                n += 1
+                if chunk is not None:
+                    for a in chunk:
+                        env.take_action(a, action_type="qpos")
+                        if env.take_action_cnt >= limit:
+                            return "timeout"
+            return f"failed:{ex.error}" if ex.error else "done"
+        finally:
+            env.plan_success = True
 
     def success_flag(self) -> bool:  # ORACLE: simulator ground truth; only for the optional check_success tool
         try:
