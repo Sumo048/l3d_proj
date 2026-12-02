@@ -77,7 +77,7 @@ SCHEMAS: Dict[str, dict] = {
         description=("Run ONE motion skill with the robot until it finishes, fails or times out. skill: grasp (close "
                      "gripper on the object at contact_points and lift it), place (carry the held object and put it "
                      "down so its contact point reaches target_point), press, move. arm: 'left' or 'right' (robot's "
-                     "own arm; the left arm is on the image's right side). contact_points: 1 or 2 base-frame points "
+                     "own arm; the left arm works on the image's left side). contact_points: 1 or 2 base-frame points "
                      "from lift() (2 = the two finger landing points of a grasp; for place/move: a point on the held "
                      "object). approach_dir: gripper travel direction, one of " + _j(APPROACH_NAMES) +
                      " or a unit vector in the base frame (e.g. from surface_normal). target_point: base-frame "

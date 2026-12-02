@@ -23,9 +23,18 @@ export L3D_VLM_ENV=$L3D_DATA/envs/vlm
 VPY=$L3D_VLM_ENV/bin/python                  # vLLM (x86) env: servers only
 SPY=$L3D_DATA/envs/robotwin/bin/python       # simulator + controller env
 export VLLM_CACHE_ROOT=$L3D_DATA/cache/delta/vllm FLASHINFER_WORKSPACE_BASE=$L3D_DATA/cache/delta/flashinfer HF_HOME=$L3D_DATA/cache/delta/hf
+# FlashInfer's top-k/top-p sampler JIT-compiles with ninja (died on A40, 2026-11-29); greedy decoding does not need it
+export VLLM_USE_FLASHINFER_SAMPLER=0 PATH=$L3D_VLM_ENV/bin:$PATH
 RUN=${RUN:-${SLURM_JOB_ID:-manual}}
-TASKS=${TASKS:-"place_empty_cup place_container_plate"}
-SEEDS=${SEEDS:-0:2}; LEVEL=${LEVEL:-L0}; EXECUTOR=${EXECUTOR:-H}; MAX_TURNS=${MAX_TURNS:-12}
+TASKS=${TASKS:-"click_bell press_stapler place_object_stand"}
+SEEDS=${SEEDS:-0:5}; LEVEL=${LEVEL:-L0}; EXECUTOR=${EXECUTOR:-P}; MAX_TURNS=${MAX_TURNS:-10}; MAX_WALL=${MAX_WALL:-420}
+
+# ---- one allocation only: several copies are queued on different partitions; the first to start takes the lock and
+#      cancels its still-pending siblings (same job name); a later starter finds the lock and exits at once ----
+mkdir -p $L3D_DATA/locks
+exec 9>$L3D_DATA/locks/reactive_${RUN}.lock
+flock -n 9 || { echo "another copy of run $RUN holds the lock; exiting"; exit 0; }
+[ -n "${SLURM_JOB_NAME:-}" ] && scancel -u $USER --name="$SLURM_JOB_NAME" --state=PENDING 2>/dev/null || true
 CKPT=${CKPT:-$L3D_DATA/ckpt/lgeom_s0/best.pt}
 [ -f "$CKPT" ] || CKPT=$L3D_DATA/ckpt/lgeom_preview4/best.pt
 LOG=$L3D_DATA/logs/trackD; EVAL=$L3D_DATA/results/eval; GIFS=$L3D_DATA/results/gifs/reactive/$RUN
@@ -41,7 +50,7 @@ cleanup() {  # own process groups (setsid): the kill reaches vLLM's EngineCore c
 trap cleanup EXIT
 echo "git rev: $(git rev-parse --short HEAD 2>/dev/null) host: $(hostname) start: $(date) run: $RUN ckpt: $CKPT"
 nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv
-[ -f "$CKPT" ] || { echo "no checkpoint (lgeom_s0 or lgeom_preview4)"; exit 1; }
+[ "$EXECUTOR" = P ] || [ -f "$CKPT" ] || { echo "no checkpoint (lgeom_s0 or lgeom_preview4)"; exit 1; }
 [ "$(nvidia-smi -L | wc -l)" -ge 4 ] || { echo "need 4 GPUs"; exit 1; }
 
 # ---- preflight: can the vLLM env use this node's driver? (torch 2.13+cu130 needs a CUDA-13 capable driver) ----
@@ -67,6 +76,12 @@ ready() {  # ready <pid> <port> <name>: fail if the server dies or takes > 20 mi
 T0=$(date +%s)
 start_srv SRV_R 0 reasoner 8100
 start_srv SRV_P 1 pointer 8101
+# E1 smoke while the models load: scripted reasoner/pointer, real simulator, 1 task x 1 seed (wiring check)
+FIRST=${TASKS%% *}
+CUDA_VISIBLE_DEVICES=2 $SPY -m l3d.agent.rollout_reactive --mock --smoke --task $FIRST --level $LEVEL --seeds 0:1 \
+    --executor $EXECUTOR --ckpt $CKPT --out $EVAL/reactive_${RUN}_mock.jsonl > $LOG/reactive_${RUN}_mock.log 2>&1 \
+  && echo "MOCK SMOKE OK $(tail -1 $EVAL/reactive_${RUN}_mock.jsonl.smoke 2>/dev/null | cut -c1-200)" \
+  || { echo "MOCK SMOKE FAILED"; tail -20 $LOG/reactive_${RUN}_mock.log; }
 ready $SRV_R 8100 reasoner || exit 1; echo "reasoner ready after $(( $(date +%s)-T0 )) s"
 ready $SRV_P 8101 pointer || exit 1;  echo "pointer ready after $(( $(date +%s)-T0 )) s"
 nvidia-smi --query-gpu=index,memory.used --format=csv
@@ -75,9 +90,9 @@ nvidia-smi --query-gpu=index,memory.used --format=csv
 G=2; RC=0; PIDS=""
 for t in $TASKS; do
   CUDA_VISIBLE_DEVICES=$G setsid $SPY -m l3d.agent.rollout_reactive --task $t --level $LEVEL --seeds $SEEDS \
-      --executor $EXECUTOR --ckpt $CKPT --max-turns $MAX_TURNS --out $EVAL/reactive_${RUN}_$t.jsonl \
+      --executor $EXECUTOR --ckpt $CKPT --max-turns $MAX_TURNS --max-wall-s $MAX_WALL --out $EVAL/reactive_${RUN}_$t.jsonl \
       --reasoner-url $RURL --pointer-url $PURL --gif-dir $GIFS > $LOG/reactive_${RUN}_sim_$t.log 2>&1 &
-  SIMS="$SIMS $!"; PIDS="$PIDS $!:$t"; G=$((G+1))
+  SIMS="$SIMS $!"; PIDS="$PIDS $!:$t"; G=$(( G == 2 ? 3 : 2 ))  # sim GPUs 2 and 3, shared round-robin
 done
 for pt in $PIDS; do
   wait ${pt%%:*} || { echo "rollout ${pt##*:} exited non-zero"; RC=1; }

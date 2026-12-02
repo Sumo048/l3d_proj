@@ -15,8 +15,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from l3d.agent.tools import Toolbox, ToolResult, tool_specs
 
 SYSTEM = (
-    "You are the controller of a dual-arm tabletop robot with two parallel-jaw grippers (left and right arm; the robot "
-    "faces the camera, so its left arm is on the image's right side). You complete the task by calling tools, one tool "
+    "You are the controller of a dual-arm tabletop robot with two parallel-jaw grippers (left and right arm; the camera "
+    "looks forward over the robot, so its left arm works on the image's left side). You complete the task by calling tools, one tool "
     "call per turn. After each skill, call look() and check what actually happened before deciding the next step; if a "
     "skill failed or the object moved, re-locate things and try again (different arm or approach if needed). "
     "Judge success from the images. Call done(reason) when the task is finished or hopeless.\n\n"
