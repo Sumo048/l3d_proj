@@ -1,0 +1,231 @@
+task,seed,env_seed,success,in_160,valid,invalid_reason,error,oracle_label,oracle_P_episode,attribution,vlm_plan,model_tag,git_rev
+beat_block_hammer,0,100000,0,1,1,,,1,success,spec_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,1,100001,0,1,1,,plan_fail:no_feasible_orientation:1,0,invalid,unpaired_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,2,100002,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,3,100003,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,4,100004,0,1,1,,plan_fail:no_feasible_orientation:1,1,invalid,unpaired_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,5,100005,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,6,100006,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,7,100007,0,1,1,,,1,success,spec_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,8,100008,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,9,100009,0,1,1,,plan_fail:no_feasible_orientation:1,1,success,spec_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,10,100010,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,11,100011,0,1,1,,,1,success,spec_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,12,100012,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,13,100013,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,14,100014,0,1,1,,,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,15,100015,0,1,1,,plan_fail:no_feasible_orientation:1,1,success,spec_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,16,100016,0,1,1,,,1,invalid,unpaired_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,17,100017,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,execution_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,18,100018,0,1,1,,plan_fail:no_feasible_orientation:1,0,invalid,unpaired_failure,beat_block_hammer_L0_armfix,,1452509
+beat_block_hammer,19,100019,0,1,1,,plan_fail:no_feasible_orientation:1,0,invalid,unpaired_failure,beat_block_hammer_L0_armfix,,1452509
+click_bell,0,100000,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,1,100001,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,2,100002,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,3,100003,0,0,0,no_plan:LookupError:L0_s000003 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,4,100004,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,5,100005,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,6,100006,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,7,100007,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,8,100008,0,0,0,no_plan:LookupError:L0_s000008 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,9,100009,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,click_bell_L0_armfix,,1452509
+click_bell,10,100010,0,0,0,no_plan:LookupError:L0_s000010 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,11,100011,0,0,0,no_plan:LookupError:L0_s000011 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,12,100012,0,0,0,no_plan:LookupError:L0_s000012 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,13,100013,0,0,0,no_plan:LookupError:L0_s000013 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,14,100014,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,15,100015,0,1,1,,,1,success,spec_failure,click_bell_L0_armfix,,1452509
+click_bell,16,100016,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,17,100017,0,0,0,no_plan:LookupError:L0_s000017 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,18,100018,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,19,100019,0,0,0,no_plan:LookupError:L0_s000019 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,20,100020,0,0,0,no_plan:LookupError:L0_s000020 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,21,100021,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,22,100022,0,0,0,no_plan:LookupError:L0_s000022 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,23,100023,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,24,100024,0,0,0,no_plan:LookupError:L0_s000024 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,25,100025,0,0,0,no_plan:LookupError:L0_s000025 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,26,100026,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,27,100027,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,28,100028,0,0,0,no_plan:LookupError:L0_s000028 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,29,100029,0,0,0,no_plan:LookupError:L0_s000029 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,30,100030,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,31,100031,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,32,100032,0,0,0,no_plan:LookupError:L0_s000032 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,33,100033,0,0,0,no_plan:LookupError:L0_s000033 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,34,100034,0,0,0,no_plan:LookupError:L0_s000034 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,35,100035,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,36,100036,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,37,100037,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,38,100038,0,0,0,no_plan:LookupError:L0_s000038 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,39,100039,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,40,100040,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,41,100041,0,0,0,no_plan:LookupError:L0_s000041 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,42,100042,0,0,0,no_plan:LookupError:L0_s000042 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,43,100043,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,44,100044,0,0,0,no_plan:LookupError:L0_s000044 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,45,100045,0,0,0,no_plan:LookupError:L0_s000045 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,46,100046,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,47,100047,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+click_bell,48,100048,0,0,0,no_plan:LookupError:L0_s000048 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,click_bell_L0_armfix,,1452509
+click_bell,49,100049,1,1,1,,,1,success,success,click_bell_L0_armfix,,1452509
+move_can_pot,0,100000,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,1,100001,0,1,1,,plan_fail:hover:1,1,fail,target_not_visible,move_can_pot_L0_armfix,,1452509
+move_can_pot,2,100002,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,3,100003,0,1,1,,,1,fail,target_not_visible,move_can_pot_L0_armfix,,1452509
+move_can_pot,4,100004,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,5,100005,0,1,1,,,1,fail,target_not_visible,move_can_pot_L0_armfix,,1452509
+move_can_pot,6,100006,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,7,100007,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,8,100008,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,9,100009,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,10,100010,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,11,100011,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+move_can_pot,12,100012,0,0,0,no_plan:LookupError:L0_s000012 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,move_can_pot_L0_armfix,,1452509
+move_can_pot,13,100013,0,0,0,no_plan:LookupError:L0_s000013 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,move_can_pot_L0_armfix,,1452509
+move_can_pot,14,100014,0,1,1,,plan_fail:hover:1,1,fail,target_not_visible,move_can_pot_L0_armfix,,1452509
+move_can_pot,15,100015,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,target_not_visible,move_can_pot_L0_armfix,,1452509
+move_can_pot,16,100016,0,0,0,no_plan:LookupError:L0_s000016 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,move_can_pot_L0_armfix,,1452509
+move_can_pot,17,100017,0,0,0,no_plan:LookupError:L0_s000017 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,move_can_pot_L0_armfix,,1452509
+move_can_pot,18,100018,0,0,0,no_plan:LookupError:L0_s000018 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,move_can_pot_L0_armfix,,1452509
+move_can_pot,19,100019,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,move_can_pot_L0_armfix,,1452509
+pick_diverse_bottles,0,100000,0,1,1,,plan_fail:no_feasible_orientation:1,1,invalid,target_not_visible,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,1,100001,0,0,0,no_plan:LookupError:L0_s000001 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,2,100002,0,0,0,no_plan:LookupError:L0_s000002 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,3,100003,0,0,0,no_plan:LookupError:L0_s000003 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,4,100004,0,0,0,no_plan:LookupError:L0_s000004 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,5,100005,0,0,0,no_plan:LookupError:L0_s000005 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,6,100006,0,0,0,no_plan:LookupError:L0_s000006 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,7,100007,0,0,0,no_plan:LookupError:L0_s000007 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,8,100008,0,0,0,no_plan:LookupError:L0_s000008 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,9,100009,0,1,1,,plan_fail:no_feasible_orientation:1,1,success,target_not_visible,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,10,100010,0,0,0,no_plan:LookupError:L0_s000010 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,11,100011,0,0,0,no_plan:LookupError:L0_s000011 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,12,100012,0,0,0,no_plan:LookupError:L0_s000012 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,13,100013,0,1,1,,plan_fail:no_feasible_orientation:1,1,success,target_not_visible,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,14,100014,0,1,1,,plan_fail:no_feasible_orientation:1,0,invalid,unpaired_failure,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,15,100015,0,1,1,,plan_fail:no_feasible_orientation:1,1,fail,target_not_visible,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,16,100016,0,0,0,no_plan:LookupError:L0_s000016 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,17,100017,0,0,0,no_plan:LookupError:L0_s000017 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,18,100018,0,0,0,no_plan:LookupError:L0_s000018 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+pick_diverse_bottles,19,100019,0,0,0,no_plan:LookupError:L0_s000019 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,pick_diverse_bottles_L0_armfix,,1452509
+place_bread_basket,0,100000,0,1,1,,,1,success,spec_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,1,100001,0,1,1,,plan_fail:no_feasible_orientation:2,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,2,100002,0,0,0,no_plan:LookupError:L0_s000002 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,3,100003,0,0,0,no_plan:LookupError:L0_s000003 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,4,100004,0,1,1,,,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,5,100005,0,1,1,,plan_fail:no_feasible_orientation:2,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,6,100006,0,1,1,,plan_fail:hover:3,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,7,100007,0,1,1,,plan_fail:hover:3,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,8,100008,0,0,0,no_plan:LookupError:L0_s000008 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,9,100009,1,1,1,,,1,fail,success,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,10,100010,0,1,1,,plan_fail:no_feasible_orientation:2,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,11,100011,0,1,1,,plan_fail:no_feasible_orientation:0,1,invalid,unpaired_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,12,100012,0,0,0,no_plan:LookupError:L0_s000012 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,13,100013,0,0,0,no_plan:LookupError:L0_s000013 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,14,100014,0,0,0,no_plan:LookupError:L0_s000014 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,15,100015,0,0,0,no_plan:LookupError:L0_s000015 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,16,100016,0,1,1,,plan_fail:hover:3,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,17,100017,0,0,0,no_plan:LookupError:L0_s000017 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,18,100018,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,place_bread_basket_L0_armfix,,1452509
+place_bread_basket,19,100019,0,0,0,no_plan:LookupError:L0_s000019 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_bread_basket_L0_armfix,,1452509
+place_container_plate,0,100000,0,1,1,,,1,success,target_not_visible,place_container_plate_L0_armfix,,1452509
+place_container_plate,1,100001,0,1,1,,plan_fail:hover:1,0,invalid,unpaired_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,2,100002,0,1,1,,plan_fail:hover:1,0,invalid,unpaired_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,3,100003,0,1,1,,,1,success,target_not_visible,place_container_plate_L0_armfix,,1452509
+place_container_plate,4,100004,0,0,0,no_plan:LookupError:L0_s000004 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_container_plate_L0_armfix,,1452509
+place_container_plate,5,100005,1,1,1,,,1,success,success,place_container_plate_L0_armfix,,1452509
+place_container_plate,6,100006,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,target_not_visible,place_container_plate_L0_armfix,,1452509
+place_container_plate,7,100007,1,1,1,,,1,success,success,place_container_plate_L0_armfix,,1452509
+place_container_plate,8,100008,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,9,100009,0,0,0,no_plan:LookupError:L0_s000009 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_container_plate_L0_armfix,,1452509
+place_container_plate,10,100010,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,11,100011,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,12,100012,0,0,0,no_plan:LookupError:L0_s000012 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_container_plate_L0_armfix,,1452509
+place_container_plate,13,100013,0,1,1,,plan_fail:hover:1,0,invalid,unpaired_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,14,100014,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,15,100015,0,0,0,no_plan:LookupError:L0_s000015 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_container_plate_L0_armfix,,1452509
+place_container_plate,16,100016,0,0,0,no_plan:LookupError:L0_s000016 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_container_plate_L0_armfix,,1452509
+place_container_plate,17,100017,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_container_plate,18,100018,1,1,1,,,1,success,success,place_container_plate_L0_armfix,,1452509
+place_container_plate,19,100019,0,1,1,,,1,success,spec_failure,place_container_plate_L0_armfix,,1452509
+place_empty_cup,0,100000,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,target_not_visible,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,1,100001,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,2,100002,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,3,100003,0,1,1,,plan_fail:hover:1,0,invalid,unpaired_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,4,100004,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,5,100005,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,6,100006,0,1,1,,,0,invalid,unpaired_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,7,100007,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,8,100008,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,9,100009,0,1,1,,,1,success,target_not_visible,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,10,100010,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,11,100011,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,12,100012,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,13,100013,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,14,100014,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,15,100015,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,16,100016,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,17,100017,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,18,100018,0,1,1,,,1,success,spec_failure,place_empty_cup_L0_armfix,,1452509
+place_empty_cup,19,100019,1,1,1,,,1,success,success,place_empty_cup_L0_armfix,,1452509
+place_object_stand,0,100000,0,1,1,,,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,1,100001,0,0,0,no_plan:LookupError:L0_s000001 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_object_stand_L0_armfix,,1452509
+place_object_stand,2,100002,0,0,0,no_plan:LookupError:L0_s000002 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_object_stand_L0_armfix,,1452509
+place_object_stand,3,100003,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,4,100004,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,5,100005,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,6,100006,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,7,100007,0,1,1,,,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,8,100008,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,9,100009,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,10,100010,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,11,100011,0,0,0,no_plan:LookupError:L0_s000011 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_object_stand_L0_armfix,,1452509
+place_object_stand,12,100012,0,1,1,,,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,13,100013,0,0,0,no_plan:LookupError:L0_s000013 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_object_stand_L0_armfix,,1452509
+place_object_stand,14,100014,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,15,100015,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,16,100016,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,17,100017,0,1,1,,,1,success,spec_failure,place_object_stand_L0_armfix,,1452509
+place_object_stand,18,100018,1,1,1,,,1,success,success,place_object_stand_L0_armfix,,1452509
+place_object_stand,19,100019,0,0,0,no_plan:LookupError:L0_s000019 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_object_stand_L0_armfix,,1452509
+place_shoe,0,100000,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,1,100001,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,2,100002,0,0,0,no_plan:LookupError:L0_s000002 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_shoe_L0_armfix,,1452509
+place_shoe,3,100003,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,4,100004,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,5,100005,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,6,100006,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,7,100007,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,8,100008,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,9,100009,0,0,0,no_plan:LookupError:L0_s000009 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_shoe_L0_armfix,,1452509
+place_shoe,10,100010,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,11,100011,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,12,100012,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,13,100013,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,14,100014,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,15,100015,0,1,1,,plan_fail:hover:1,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,16,100016,0,0,0,no_plan:LookupError:L0_s000016 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,place_shoe_L0_armfix,,1452509
+place_shoe,17,100017,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,18,100018,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+place_shoe,19,100019,0,1,1,,,1,fail,execution_failure,place_shoe_L0_armfix,,1452509
+press_stapler,0,100000,0,1,1,,plan_fail:no_feasible_orientation:0,1,fail,execution_failure,press_stapler_L0_armfix,,1452509
+press_stapler,1,100001,0,1,1,,plan_fail:no_feasible_orientation:0,0,invalid,unpaired_failure,press_stapler_L0_armfix,,1452509
+press_stapler,2,100002,0,0,0,no_plan:LookupError:L0_s000002 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,press_stapler_L0_armfix,,1452509
+press_stapler,3,100003,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,4,100004,0,0,0,no_plan:LookupError:L0_s000004 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,press_stapler_L0_armfix,,1452509
+press_stapler,5,100005,0,0,0,no_plan:LookupError:L0_s000005 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,press_stapler_L0_armfix,,1452509
+press_stapler,6,100006,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,7,100007,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,press_stapler_L0_armfix,,1452509
+press_stapler,8,100008,0,1,1,,plan_fail:no_feasible_orientation:0,0,invalid,unpaired_failure,press_stapler_L0_armfix,,1452509
+press_stapler,9,100009,0,0,0,no_plan:LookupError:L0_s000009 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,press_stapler_L0_armfix,,1452509
+press_stapler,10,100010,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,11,100011,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,12,100012,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,13,100013,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,14,100014,0,1,1,,,1,success,spec_failure,press_stapler_L0_armfix,,1452509
+press_stapler,15,100015,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,16,100016,0,0,0,no_plan:LookupError:L0_s000016 not in /work/hdd/bjmd/sbhattacharya5/l3d/cache/vl,,0,invalid,,press_stapler_L0_armfix,,1452509
+press_stapler,17,100017,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
+press_stapler,18,100018,0,1,1,,plan_fail:no_feasible_orientation:0,1,success,spec_failure,press_stapler_L0_armfix,,1452509
+press_stapler,19,100019,1,1,1,,,1,success,success,press_stapler_L0_armfix,,1452509
