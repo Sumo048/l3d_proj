@@ -13,6 +13,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from l3d.agent.tools import Toolbox, ToolResult, tool_specs
+from l3d.vlm import lift, prompts
 
 SYSTEM = (
     "You are the controller of a dual-arm tabletop robot with two parallel-jaw grippers (left and right arm; the camera "
@@ -23,9 +24,26 @@ SYSTEM = (
     "# Tools\nYou may call one function per turn. Function signatures are in <tools></tools>:\n<tools>\n{tools}\n</tools>\n\n"
     "For the function call, return a JSON object with the function name and arguments inside <tool_call></tool_call> tags:\n"
     "<tool_call>\n{{\"name\": <function-name>, \"arguments\": <args-json-object>}}\n</tool_call>\n"
-    "Typical order: look -> point (object, then target) -> lift (pixels) -> execute_skill -> look. "
+    "{order} "
     "Keep any reasoning to one or two sentences before the tool call."
 )
+ORDER_DEPTH = "Typical order: look -> point (object, then target) -> lift (pixels) -> execute_skill -> look."
+# no-depth arm: no lift / surface_normal; the reasoner turns pixels into base-frame metres itself
+ORDER_NODEPTH = ("Typical order: look -> point (object, then target) -> work out the 3D points from the camera "
+                 "description -> execute_skill -> look.")
+
+
+def nodepth_camera_text(tb: Toolbox) -> str:
+    """The one-shot nolift arm's camera text (prompts.camera_description, same meta keys and table height as
+    l3d.vlm.arms.nolift_prompt_for), built from the initial look() and the robot's base poses. No depth is read."""
+    fr = tb.frame
+    H, W = fr.rgb.shape[:2]
+    meta = dict(K=fr.K.tolist(), cam_to_world=fr.cam_to_world.tolist(), image_size=[int(W), int(H)],
+                world_to_base={a: tb.b.world_to_base(a).tolist() for a in ("left", "right")})
+    cam = prompts.camera_description(meta, lift.table_height(meta))
+    return ("Camera (you do NOT get a depth image; use the geometry below to turn what you see into 3D numbers):\n"
+            + cam + "\nAll 3D points you pass to execute_skill (contact_points, target_point, a vector approach_dir) "
+            "are in metres in the base frame of the arm named in \"arm\" (use that arm's camera description above).")
 
 _TC = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
 
@@ -94,7 +112,9 @@ class Controller:
         self.max_turns, self.max_wall_s = max_turns, max_wall_s
         self.trace_path, self.on_step, self.on_start, self.max_tokens = trace_path, on_step, on_start, max_tokens
         self.meta, self.log = meta or {}, log
-        self.ctx = Context(SYSTEM.format(tools="\n".join(json.dumps(s) for s in tool_specs(toolbox.allow_success_check))))
+        self.ctx = Context(SYSTEM.format(
+            tools="\n".join(json.dumps(s) for s in tool_specs(toolbox.allow_success_check, toolbox.depth)),
+            order=ORDER_DEPTH if toolbox.depth else ORDER_NODEPTH))
         self.trace: List[dict] = []
         self.t0 = time.time()
         if trace_path:
@@ -122,7 +142,8 @@ class Controller:
 
     def run(self) -> dict:
         res = self._tool(0, "look", {}, "(initial observation)", 0.0)   # turn 0: not a reasoner turn
-        self.ctx.add("user", f"Task: {self.instruction}\nCurrent head-camera image attached. Choose your first tool call.",
+        cam = "\n" if self.tb.depth else "\n\n" + nodepth_camera_text(self.tb) + "\n\n"
+        self.ctx.add("user", f"Task: {self.instruction}{cam}Current head-camera image attached. Choose your first tool call.",
                      res.image, 0)
         stop, turn = "max_turns", 0
         for turn in range(1, self.max_turns + 1):

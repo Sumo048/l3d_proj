@@ -57,7 +57,8 @@ def run_reactive_episode(env, args, backend_executors: Dict[str, object], a, tas
             except Exception:  # noqa: BLE001
                 pass
         backend = SimBackend(env, backend_executors, a.max_steps_per_skill, a.skill_wall_s, on_segment=latch_success)
-        tb = Toolbox(backend, pointer, a.executor, a.allow_success_check, log=lambda s: print("  " + s, flush=True))
+        tb = Toolbox(backend, pointer, a.executor, a.allow_success_check, log=lambda s: print("  " + s, flush=True),
+                     depth=not a.no_depth)
         ctl = Controller(reasoner, tb, instruction, a.max_turns, a.max_wall_s, trace_path,
                          on_step=recorder and recorder.on_step, on_start=recorder and recorder.on_start,
                          meta=dict(task=task, level=level, seed=int(seed_idx)),
@@ -72,7 +73,7 @@ def run_reactive_episode(env, args, backend_executors: Dict[str, object], a, tas
                 row["error"] = f"check_success:{type(e).__name__}:{e}"
         row.update(n_turns=summ["n_turns"], n_skill_calls=summ["n_skill_calls"], tool_counts=summ["tool_counts"],
                    stop_reason=summ["stop_reason"], done_reason=summ["done_reason"], oracle_uses=summ["oracle_uses"],
-                   allow_success_check=bool(a.allow_success_check), trace=trace_path)
+                   allow_success_check=bool(a.allow_success_check), depth=not a.no_depth, trace=trace_path)
         row["steps"] = int(getattr(env, "take_action_cnt", 0))
         if summ["stop_reason"] == "reasoner_error":
             row["error"] = row["error"] or "reasoner_error"
@@ -126,6 +127,8 @@ def main(argv=None):
     ap.add_argument("--skill-wall-s", dest="skill_wall_s", type=float, default=240)
     ap.add_argument("--allow-success-check", dest="allow_success_check", action="store_true",
                     help="ORACLE: give the reasoner a check_success tool (logged; off by default)")
+    ap.add_argument("--no-depth", dest="no_depth", action="store_true",
+                    help="no-depth arm: drop lift/surface_normal, add the nolift camera text to the first user turn")
     ap.add_argument("--no-cameras", action="store_true", help="not supported by the reactive loop (needs the head camera)")
     ap.add_argument("--trace-dir", default=None, help="default: <out dir>/<out stem>_traces")
     ap.add_argument("--gif-dir", default=None, help="write one GIF per episode (scripts/demo_pipeline.py reactive mode)")

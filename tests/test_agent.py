@@ -227,8 +227,53 @@ def test_schemas_complete():
     assert set(SCHEMAS) == {"look", "point", "lift", "surface_normal", "execute_skill", "check_success", "done"}
     for s in SCHEMAS.values():
         assert s["description"] and s["parameters"]["type"] == "object"
-    system = C.SYSTEM.format(tools="\n".join(json.dumps(s) for s in tool_specs()))
+    system = C.SYSTEM.format(tools="\n".join(json.dumps(s) for s in tool_specs()), order=C.ORDER_DEPTH)
     assert "<tool_call>" in system and "execute_skill" in system
+
+
+def test_depth_arm_prompts_unchanged():
+    """The with-depth arm sees exactly the pre-switch system prompt and first user turn."""
+    be, tb, rs, ctl = make([dict(name="done", arguments=dict(reason="x"))])
+    ctl.run()
+    sys_msg, first = ctl.ctx.messages()[:2]
+    assert "-> lift (pixels) -> execute_skill -> look. Keep any" in sys_msg["content"]
+    assert '"name": "lift"' in sys_msg["content"] and '"name": "surface_normal"' in sys_msg["content"]
+    assert first["content"][1]["text"] == ("Task: put the cup on the plate\nCurrent head-camera image attached. "
+                                           "Choose your first tool call.")
+
+
+def test_no_depth_arm():
+    """depth=False: lift/surface_normal neither listed nor callable, camera text in the first user turn only,
+    reasoner-written base-frame points go straight to the executor."""
+    names = [s["function"]["name"] for s in tool_specs(depth=False)]
+    assert "lift" not in names and "surface_normal" not in names and {"look", "point", "execute_skill", "done"} <= set(names)
+    ex = [s for s in tool_specs(depth=False) if s["function"]["name"] == "execute_skill"][0]["function"]
+    assert "lift()" not in ex["description"] and "surface_normal" not in ex["description"]
+    assert ex["parameters"] == SCHEMAS["execute_skill"]["parameters"]
+    be = FakeBackend()
+    tb = Toolbox(be, MockPointer(None), "H", False, depth=False)
+    script = [dict(name="lift", arguments=dict(pixels=[[319.5, 239.5]])),
+              dict(name="surface_normal", arguments=dict(pixel=[319.5, 239.5])),
+              dict(name="execute_skill", arguments=dict(skill="grasp", arm="left", approach_dir="from_above",
+                                                        contact_points=[[-0.3, 0.0, 0.02]])),
+              dict(name="look"), dict(name="done", arguments=dict(reason="ok"))]
+    ctl = C.Controller(ScriptedReasoner(script), tb, "put the cup on the plate")
+    s = ctl.run()
+    assert s["stop_reason"] == "done" and s["n_skill_calls"] == 1
+    rows = ctl.trace
+    assert rows[1]["result"].startswith("error: unknown tool 'lift'") and not rows[1]["ok"]
+    assert rows[2]["result"].startswith("error: unknown tool 'surface_normal'")
+    assert be.events[0][0].contact_points == [[-0.3, 0.0, 0.02]]
+    msgs = ctl.ctx.messages()
+    assert '"name": "lift"' not in msgs[0]["content"] and "-> lift" not in msgs[0]["content"]
+    first = ctl.ctx.items[0]["text"]
+    from l3d.vlm import lift, prompts
+    meta = dict(K=K.tolist(), cam_to_world=C2W.tolist(), image_size=[640, 480],
+                world_to_base={"left": W2B.tolist(), "right": W2B.tolist()})
+    assert prompts.camera_description(meta, lift.table_height(meta)) in first
+    assert first.startswith("Task: put the cup on the plate\n\nCamera (you do NOT get a depth image")
+    assert sum("Camera (you do NOT" in (m["content"] if isinstance(m["content"], str) else m["content"][-1]["text"])
+               for m in msgs) == 1
 
 
 def test_compose_reactive():

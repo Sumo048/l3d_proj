@@ -97,17 +97,35 @@ SCHEMAS: Dict[str, dict] = {
 }
 
 
-def tool_specs(allow_success_check: bool = False) -> List[dict]:
-    """Qwen/OpenAI function specs shown to the reasoner. check_success is listed only when enabled."""
-    return [{"type": "function", "function": dict(name=n, **s)} for n, s in SCHEMAS.items()
-            if n != "check_success" or allow_success_check]
+DEPTH_TOOLS = ("lift", "surface_normal")   # removed in the no-depth arm (depth=False)
+
+
+def _nodepth_schema(name: str, s: dict) -> dict:
+    """No-depth arm: execute_skill's description must not point at the removed tools; the points come from the
+    reasoner itself (camera description in the first user turn). Parameters are unchanged."""
+    if name != "execute_skill":
+        return s
+    d = (s["description"].replace("base-frame points from lift()", "base-frame points you compute from the camera "
+                                  "description (metres)")
+         .replace("base-frame point from lift()", "base-frame point you compute from the camera description")
+         .replace(" (e.g. from surface_normal)", ""))
+    return dict(s, description=d)
+
+
+def tool_specs(allow_success_check: bool = False, depth: bool = True) -> List[dict]:
+    """Qwen/OpenAI function specs shown to the reasoner. check_success is listed only when enabled; lift and
+    surface_normal only when depth is available."""
+    return [{"type": "function", "function": dict(name=n, **(s if depth else _nodepth_schema(n, s)))}
+            for n, s in SCHEMAS.items()
+            if (n != "check_success" or allow_success_check) and (depth or n not in DEPTH_TOOLS)]
 
 
 class Toolbox:
     def __init__(self, backend: Backend, pointer, executor: str = "H", allow_success_check: bool = False,
-                 log: Callable[[str], None] = lambda s: None):
+                 log: Callable[[str], None] = lambda s: None, depth: bool = True):
         self.b, self.pointer, self.executor = backend, pointer, executor
         self.allow_success_check = allow_success_check
+        self.depth = depth           # False: no lift / surface_normal; the reasoner writes base-frame points itself
         self.log = log
         self.frame: Optional[Frame] = None
         self.stale = True            # True after a skill ran: pixels of an older look() no longer match the scene
@@ -121,9 +139,9 @@ class Toolbox:
     def call(self, name: str, args: Optional[dict]) -> ToolResult:
         args = args if isinstance(args, dict) else {}
         self.counts[name] = self.counts.get(name, 0) + 1
-        fn = getattr(self, "t_" + name, None) if name in SCHEMAS else None
+        fn = getattr(self, "t_" + name, None) if name in SCHEMAS and (self.depth or name not in DEPTH_TOOLS) else None
         if fn is None:
-            return ToolResult(f"error: unknown tool {name!r}; available: {[s['function']['name'] for s in tool_specs(self.allow_success_check)]}", ok=False)
+            return ToolResult(f"error: unknown tool {name!r}; available: {[s['function']['name'] for s in tool_specs(self.allow_success_check, self.depth)]}", ok=False)
         try:
             return fn(**args)
         except TypeError as e:
@@ -219,7 +237,8 @@ class Toolbox:
         ad = self._resolve_approach(approach_dir, arm)
         tp = None if target_point is None else [float(x) for x in target_point]
         if skill in ("place", "move") and tp is None:
-            return ToolResult(f"error: {skill} needs target_point (lift the target pixel first)", ok=False)
+            return ToolResult(f"error: {skill} needs target_point (" + ("lift the target pixel first" if self.depth else
+                              "a base-frame point [x,y,z] in metres") + ")", ok=False)
         if skill == "press" and tp is None:  # same convention as the one-shot VLM path: contact + assumed stroke
             tp = (np.asarray(contact_points[0], float) + prompts.PRESS_STROKE_M * np.asarray(ad)).tolist()
         mask = dict(closing_axis=len(contact_points) == 2 and skill == "grasp", approach_dir=True,
