@@ -5,7 +5,7 @@
 #   no_depth : --no-depth  -> no lift / surface_normal; the nolift camera text (prompts.camera_description) is added to
 #              the first user turn and the reasoner writes base-frame 3D points for execute_skill itself
 # Everything else identical: L0, executor P, check_success off, MAX_TURNS=20, MAX_WALL=840, seeds 0:10.
-# Layout (8 GPUs, as e_grogu.sh): GPU0 + GPU2 reasoner (Qwen3.6-27B-FP8), GPU1 pointer (Embodied-R1.5), GPU3-7 sims;
+# Layout (as e_grogu.sh): GPUS[0] + GPUS[2] reasoner (Qwen3.6-27B-FP8), GPUS[1] pointer (Embodied-R1.5), rest sims;
 # one sim process per (task, arm) = 6 processes; each (task) uses the same reasoner server in both arms.
 # Resumable (same RUN skips episodes on disk).   RUN=nd1 bash scripts/e_nodepth_grogu.sh
 set -uo pipefail
@@ -22,7 +22,8 @@ NVB=$(ls -d $L3D_VLM_ENV/lib/python3.12/site-packages/nvidia/cu13/bin 2>/dev/nul
 RUN=${RUN:-nd1}
 TASKS=${TASKS:-"click_bell press_stapler place_object_stand"}
 SEEDS=${SEEDS:-0:10}; LEVEL=L0; EXECUTOR=P; MAX_TURNS=${MAX_TURNS:-20}; MAX_WALL=${MAX_WALL:-840}
-SIM_GPUS=(${SIM_GPUS:-3 4 5 6 7})
+GPUS=(${GPUS:-0 1 2 3 4 5 6 7})        # GPUS[0], GPUS[2]: reasoners; GPUS[1]: pointer; rest: sims
+SIM_GPUS=(${GPUS[@]:3})
 LOG=$L3D_DATA/logs/trackD; EVAL=$L3D_DATA/results/eval
 mkdir -p $LOG $EVAL $VLLM_CACHE_ROOT $FLASHINFER_WORKSPACE_BASE $HF_HOME
 RURLS=(http://127.0.0.1:8100/v1 http://127.0.0.1:8102/v1); PURL=http://127.0.0.1:8101/v1
@@ -50,9 +51,9 @@ ready() {  # ready <pid> <port> <name>
   echo "server $3 timeout"; return 1
 }
 T0=$(date +%s)
-start_srv 0 reasoner 8100; R1=$LAST
-start_srv 2 reasoner 8102; R2=$LAST
-start_srv 1 pointer 8101;  P1=$LAST
+start_srv ${GPUS[0]} reasoner 8100; R1=$LAST
+start_srv ${GPUS[2]} reasoner 8102; R2=$LAST
+start_srv ${GPUS[1]} pointer 8101;  P1=$LAST
 
 # wiring check of the no-depth path while models load (scripted reasoner; no servers)
 CUDA_VISIBLE_DEVICES=${SIM_GPUS[0]} $SPY -m l3d.agent.rollout_reactive --mock --smoke --no-depth --task ${TASKS%% *} \
