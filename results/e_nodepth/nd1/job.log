@@ -1,0 +1,118 @@
+job 4236723 on grogu-1-20 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5
+index, name, memory.total [MiB], memory.used [MiB]
+0, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+1, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+2, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+3, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+4, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+5, NVIDIA RTX A6000, 49140 MiB, 1 MiB
+setup start Wed Dec  9 19:01:53 EST 2026 host grogu-1-20
+172.16.1.6:/archive/user/soumojib  256G  190G   67G  75% /grogu/user/soumojib
+Using Python 3.10.15 environment at /grogu/user/soumojib/l3d/envs/robotwin
+Audited 2 packages in 206ms
+Using Python 3.10.15 environment at /grogu/user/soumojib/l3d/envs/robotwin
+Audited 2 packages in 4ms
+/grogu/user/soumojib/l3d/envs/robotwin/lib/python3.10/site-packages/sapien/_vulkan_tricks.py:37: UserWarning: Failed to find Vulkan ICD file. This is probably due to an incorrect or partial installation of the NVIDIA driver. SAPIEN will attempt to provide an ICD file anyway but it may not work.
+  warn(
+robotwin env OK torch 2.4.1+cu121
+ROBOTWIN ENV DONE Wed Dec  9 19:02:00 EST 2026
+[0;34mCurrent path: /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;34mSetting environment variable: ASSETS_PATH=/grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;34mSearching for configuration template files...[0m
+[0;34mStarting to process configuration files...[0m
+Processing [1]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/piper/curobo_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/piper/curobo.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+Processing [2]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/aloha-agilex/curobo_right_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/aloha-agilex/curobo_right.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+Processing [3]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/aloha-agilex/curobo_left_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/aloha-agilex/curobo_left.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+Processing [4]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/ARX-X5/curobo_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/ARX-X5/curobo.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+Processing [5]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/ur5-wsg/curobo_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/ur5-wsg/curobo.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+Processing [6]: /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/franka-panda/curobo_tmp.yml -> /grogu/user/soumojib/l3d/third_party/RoboTwin/assets/embodiments/franka-panda/curobo.yml
+[0;32m  ✓ Successfully replaced ${ASSETS_PATH} -> /grogu/user/soumojib/l3d/third_party/RoboTwin[0m
+[0;32m  ✓ Confirmed path was correctly replaced[0m
+
+[0;34mProcessing complete![0m
+Total processed: 6 files
+[0;32mSuccessfully updated: 6 files[0m
+
+[0;32mAll template files have been processed![0m
+To use in a new environment, run this script again
+/grogu/user/soumojib/l3d/weights/Embodied-R1.5/:
+added_tokens.json
+chat_template.jinja
+config.json
+generation_config.json
+merges.txt
+model-00001-of-00004.safetensors
+model-00002-of-00004.safetensors
+model-00003-of-00004.safetensors
+model-00004-of-00004.safetensors
+model.safetensors.index.json
+preprocessor_config.json
+README.md
+special_tokens_map.json
+tokenizer_config.json
+tokenizer.json
+video_preprocessor_config.json
+vocab.json
+
+/grogu/user/soumojib/l3d/weights/Qwen3.6-27B-FP8/:
+17G	/grogu/user/soumojib/l3d/weights/Embodied-R1.5
+29G	/grogu/user/soumojib/l3d/weights/Qwen3.6-27B-FP8
+4.4G	/grogu/user/soumojib/l3d/assets
+SETUP DONE Wed Dec  9 19:02:00 EST 2026
+GPU 0 unusable
+GPU 1 unusable
+GPUS=2 3 4 5
+gpu_uuid, pid, used_gpu_memory [MiB]
+git rev: 856f35e host: grogu-1-20 start: Wed Dec  9 19:02:13 EST 2026 run: nd1 tasks: click_bell press_stapler place_object_stand seeds: 0:10 turns: 20 wall: 840
+vllm 0.33.0 torch 2.14.0+cu130 transformers 5.20.2
+MOCK SMOKE (no-depth) OK
+servers ready after 246 s
+index, memory.used [MiB]
+0, 1 MiB
+1, 1 MiB
+2, 43148 MiB
+3, 39352 MiB
+4, 43148 MiB
+5, 1 MiB
+click_bell/depth finished 19:16:21
+click_bell/no_depth finished 19:16:21
+press_stapler/depth finished 19:18:11
+press_stapler/no_depth finished 19:18:11
+place_object_stand/depth finished 19:19:37
+place_object_stand/no_depth finished 19:30:18
+scripts/e_nodepth_grogu.sh: line 31: 808084 Terminated              CUDA_VISIBLE_DEVICES=$1 setsid $VPY -m l3d.vlm.serve --model $2 --port $3 > $LOG/nd_${RUN}_srv_$2_$3.log 2>&1
+scripts/e_nodepth_grogu.sh: line 31: 808085 Terminated              CUDA_VISIBLE_DEVICES=$1 setsid $VPY -m l3d.vlm.serve --model $2 --port $3 > $LOG/nd_${RUN}_srv_$2_$3.log 2>&1
+scripts/e_nodepth_grogu.sh: line 31: 808086 Terminated              CUDA_VISIBLE_DEVICES=$1 setsid $VPY -m l3d.vlm.serve --model $2 --port $3 > $LOG/nd_${RUN}_srv_$2_$3.log 2>&1
+| arm | task | succ / valid | execute_skill per success | reasoner turns per success | wall s per success | stop reasons |
+|---|---|---|---|---|---|---|
+| depth | click_bell | 8/8 | 2.0 | 10.0 | 71.1 | done:8 |
+| depth | press_stapler | 4/6 | 5.8 | 14.0 | 169.5 | done:6 |
+| depth | place_object_stand | 3/8 | 7.0 | 31.3 | 254.7 | done:7, max_turns:1 |
+| depth | ALL | 15/22 | 4.0 | 15.3 | 134.1 |  |
+| no_depth | click_bell | 1/8 | 9.0 | 34.0 | 318.3 | done:8 |
+| no_depth | press_stapler | 1/6 | 6.0 | 24.0 | 266.0 | done:6 |
+| no_depth | place_object_stand | 0/8 | inf (61 total) | inf (148 total) | inf (1405 total) | max_turns:6, done:2 |
+| no_depth | ALL | 2/22 | 38.0 | 103.0 | 994.6 |  |
+
+Failure modes (failed episodes, classified from traces):
+
+| arm | task | modes |
+|---|---|---|
+| depth | place_object_stand | skill_done_no_success: 5 |
+| depth | press_stapler | skill_done_no_success: 2 |
+| no_depth | click_bell | skill_done_no_success: 6, skill_failed:plan_fail: 1 |
+| no_depth | place_object_stand | skill_done_no_success: 5, skill_failed:plan_fail: 3 |
+| no_depth | press_stapler | skill_done_no_success: 5 |
+| depth | ALL | skill_done_no_success: 7 |
+| no_depth | ALL | skill_done_no_success: 16, skill_failed:plan_fail: 4 |
+E-NODEPTH DONE rc=0 Wed Dec  9 19:30:23 EST 2026

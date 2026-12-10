@@ -13,12 +13,13 @@ D=${L3D_DATA:?set L3D_DATA}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 UV=$HOME/.local/bin/uv
 CONDA=$HOME/miniconda3/bin/conda
-export UV_CACHE_DIR=$D/cache/uv UV_LINK_MODE=copy PYTHONPYCACHEPREFIX=$D/pycache HF_HOME=$D/cache/hf
+export UV_HTTP_TIMEOUT=900 UV_CONCURRENT_DOWNLOADS=4
+export UV_CACHE_DIR=${UV_CACHE_DIR:-/dev/shm/$USER-l3d-uv} UV_LINK_MODE=copy PYTHONPYCACHEPREFIX=$D/pycache HF_HOME=$D/cache/hf
 mkdir -p $D/{envs,weights,assets,third_party,cache,logs/setup}
 L=$D/logs/setup
 echo "setup start $(date) host $(hostname)"; df -h $D | tail -1
 AVAIL=$(df -BG --output=avail $D | tail -1 | tr -dc 0-9)
-[ "$AVAIL" -ge 130 ] || { echo "need >=130 GB free on $D, have ${AVAIL} GB"; exit 1; }
+[ "$AVAIL" -ge 90 ] || [ -f $D/weights/Embodied-R1.5/.done ] || { echo "need >=90 GB free on $D, have ${AVAIL} GB"; exit 1; }
 
 # ---------------------------------------------------------------- downloads (background)
 if [ ! -x $D/envs/hf/bin/hf ]; then
@@ -45,7 +46,7 @@ DL=$!
 vlm() {
   [ -x $D/envs/vlm/bin/vllm ] && { echo "vlm env exists"; return 0; }
   $UV venv -q --python 3.12 $D/envs/vlm
-  $UV pip install -p $D/envs/vlm/bin/python vllm==0.33.0 openai pillow pyyaml numpy
+  for k in 1 2 3; do $UV pip install -p $D/envs/vlm/bin/python vllm==0.33.0 openai pillow pyyaml numpy && break; echo "retry $k"; done
   $D/envs/vlm/bin/python -c "import vllm, torch; print('vllm', vllm.__version__, 'torch', torch.__version__)"
   echo "VLM ENV DONE $(date)"
 }
@@ -105,4 +106,5 @@ for d in embodiments objects background_texture; do
 done
 (cd $RT && $ENV/bin/python script/update_embodiment_config_path.py 2>/dev/null || $ENV/bin/python scripts/update_embodiment_config_path.py)
 ls $D/weights/*/ | head -20; du -sh $D/weights/* $D/assets 2>/dev/null
+rm -rf "$UV_CACHE_DIR"
 echo "SETUP DONE $(date)"

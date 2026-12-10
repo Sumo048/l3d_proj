@@ -1,0 +1,85 @@
+{
+ "counts": {
+  "depth/click_bell": {
+   "n": 8,
+   "succ": 8,
+   "skills": 16,
+   "turns": 80,
+   "wall": 569.0,
+   "stops": 0
+  },
+  "depth/press_stapler": {
+   "n": 6,
+   "succ": 4,
+   "skills": 23,
+   "turns": 56,
+   "wall": 677.91,
+   "stops": 0
+  },
+  "depth/place_object_stand": {
+   "n": 8,
+   "succ": 3,
+   "skills": 21,
+   "turns": 94,
+   "wall": 764.2399999999999,
+   "stops": 0
+  },
+  "depth/ALL": {
+   "n": 22,
+   "succ": 15,
+   "skills": 60,
+   "turns": 230,
+   "wall": 2011.1499999999996
+  },
+  "no_depth/click_bell": {
+   "n": 8,
+   "succ": 1,
+   "skills": 9,
+   "turns": 34,
+   "wall": 318.34999999999997,
+   "stops": 0
+  },
+  "no_depth/press_stapler": {
+   "n": 6,
+   "succ": 1,
+   "skills": 6,
+   "turns": 24,
+   "wall": 266.02,
+   "stops": 0
+  },
+  "no_depth/place_object_stand": {
+   "n": 8,
+   "succ": 0,
+   "skills": 61,
+   "turns": 148,
+   "wall": 1404.85,
+   "stops": 0
+  },
+  "no_depth/ALL": {
+   "n": 22,
+   "succ": 2,
+   "skills": 76,
+   "turns": 206,
+   "wall": 1989.2199999999998
+  }
+ },
+ "failures": {
+  "depth/press_stapler": {
+   "skill_done_no_success": 2
+  },
+  "depth/place_object_stand": {
+   "skill_done_no_success": 5
+  },
+  "no_depth/click_bell": {
+   "skill_done_no_success": 6,
+   "skill_failed:plan_fail": 1
+  },
+  "no_depth/press_stapler": {
+   "skill_done_no_success": 5
+  },
+  "no_depth/place_object_stand": {
+   "skill_failed:plan_fail": 3,
+   "skill_done_no_success": 5
+  }
+ }
+}
